@@ -1,0 +1,156 @@
+# US-2: Keep the record
+
+| | |
+|---|---|
+| **Epic** | [The MVP](../EPIC-1.md) |
+| **Status** | backlog |
+| **Pages** | `/i/:id`, `/p/:key` |
+| **Features** | 4, with 16 tasks |
+
+## User story
+
+> As a developer who comes back to a project after days away, I want the reasons, problems, time and commits kept next to the work, so I don't have to rebuild the story from memory or old chats.
+
+## Outcomes
+
+- [ ] I can find why something was decided without searching a chat.
+- [ ] I can see what is stuck, why, and for how long.
+- [ ] I know how much of my time and the agent's went into any piece of work.
+- [ ] I can go from an item to its commits, and from a commit to its item.
+
+## Sample scenarios and ideal outputs
+
+### A. Coming back after a week
+**I do:** open the item I was working on.
+**Ideal output:** the latest comments, decisions, effort and commits in one timeline, newest first.
+
+### B. Finishing a task
+**I do:** move a task to done.
+**Ideal output:** a small prompt asks how long it took. I type `45m`, press Enter, and it is gone. I can also skip it.
+
+### C. A commit without an ID
+**I do:** commit "fix typo".
+**Ideal output:** it appears under "Not linked" in the project, and I can attach it to an item in two clicks.
+
+## Not in this story
+
+- Measuring time automatically
+- Creating or changing anything on GitHub
+
+## Progress
+
+| Feature | Needs | Status | Tasks done |
+|---|---|---|---|
+| F4 Comments and decisions | F2 | backlog | 0 / 4 |
+| F5 Blockers | F3 | backlog | 0 / 3 |
+| F6 Effort | F3 | backlog | 0 / 4 |
+| F7 Commits | F2 | backlog | 0 / 5 |
+
+---
+
+## F4: Comments and decisions
+
+**Goal:** keep the thinking next to the work.
+
+**Acceptance criteria**
+- [ ] I can add a dated comment to any item, by me or on behalf of the agent.
+- [ ] A decision records what was chosen and why. What was checked, considered and would change it are optional.
+- [ ] All of a project's decisions can be listed and searched in one place.
+- [ ] A replaced decision stays visible and points to the new one.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F4-T1 | API for comments and decisions | Tested, including replacing a decision | S | | backlog | |
+| F4-T2 | Timeline on the item page | Comments, decisions and history appear in one order | M | | backlog | |
+| F4-T3 | Decision list for the project | A decision can be found by a word in it | S | | backlog | |
+| F4-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** optional values, combining results from several queries.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F5: Blockers
+
+**Goal:** know what is stuck, why, and what it cost.
+
+**Acceptance criteria**
+- [ ] I can raise a blocker on any item, with a kind and a reason. It can point to the item that causes it.
+- [ ] A blocked item is marked wherever it appears, and keeps its status.
+- [ ] Resolving one records how and when. The time it was open is calculated.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F5-T1 | API to raise and resolve blockers | Tested, including several on one item | S | | backlog | |
+| F5-T2 | Raise, show and resolve on the item page and board | A blocked card is obvious without opening it | S | | backlog | |
+| F5-T3 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** dates and durations.
+
+**To settle in this feature**
+- Can an item be done while it still has an open blocker? Suggested: no, ask to resolve it first.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F6: Effort
+
+**Goal:** record time so easily that I actually do it.
+
+**Acceptance criteria**
+- [ ] Logging effort takes under 10 seconds: `45m` or `1h 30m`, me or agent, today by default.
+- [ ] Moving a task to done asks for effort if none is logged. I can skip it.
+- [ ] Effort can go on tasks and bugs. Features, stories, epics and projects show the total from below.
+- [ ] My time and the agent's are always shown separately.
+- [ ] I can correct an entry, and the history shows that I did.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F6-T1 | API to log and correct effort | Tested, including odd input such as `90` or `1.5h` | S | | backlog | |
+| F6-T2 | Quick entry on the item, card and when finishing | Scenario B works from start to finish | S | | backlog | |
+| F6-T3 | Totals for everything above a task | Totals match a count by hand on the sample project | S | | backlog | |
+| F6-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** reading text into values, table-driven tests.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F7: Commits
+
+**Goal:** connect the plan to the code that was written.
+
+**Acceptance criteria**
+- [ ] I can give a project its repo folder. A folder that isn't the top of a repo is refused.
+- [ ] Commits with an ID in the message, such as `LOOM-12`, are linked to that item. One commit can link to several.
+- [ ] Commits without an ID are listed as "Not linked", and I can link them by hand.
+- [ ] Each commit shows its message, date, lines changed and whether it has been pushed. Pushed ones open on GitHub.
+- [ ] Refreshing never creates duplicates or loses links I made by hand.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F7-T1 | Connect a project to its repo folder | Tested, including a folder inside another repo | S | | backlog | |
+| F7-T2 | Read commits from the local repo | Tested with an empty repo, merges and several branches | M | | backlog | |
+| F7-T3 | Link commits by ID, and keep links made by hand | Refreshing twice changes nothing | M | | backlog | |
+| F7-T4 | Show commits on the item and "Not linked" in the project | Scenario C works from start to finish | M | | backlog | |
+| F7-T5 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** running another program, reading its output line by line, text patterns.
+
+**How it works:** commits are read from the repo on this computer, so no GitHub account access is needed. "Pushed" is as accurate as the last push or fetch from this computer.
+
+**To settle in this feature**
+- What happens to a link when a commit is rewritten, by a rebase for example? Suggested: hide the old commit and link the new one through its ID.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none

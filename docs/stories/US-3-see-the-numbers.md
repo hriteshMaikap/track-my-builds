@@ -1,0 +1,186 @@
+# US-3: See the numbers
+
+| | |
+|---|---|
+| **Epic** | [The MVP](../EPIC-1.md) |
+| **Status** | backlog |
+| **Pages** | `/`, `/p/:key` |
+| **Features** | 4, with 16 tasks |
+
+## User story
+
+> As a developer with limited time, I want to see where my effort goes and what it delivers, across all projects and inside each one, so I can choose what to work on and show how I work.
+
+## Outcomes
+
+- [ ] Within 10 seconds of opening the tool, I know what to pick up next.
+- [ ] I can compare projects by effort and by features delivered.
+- [ ] I can tell whether a project is on course for its target date.
+- [ ] I trust every number, because I can open what is behind it.
+- [ ] The MVP has passed its acceptance test.
+
+## Sample scenarios and ideal outputs
+
+The figures are examples.
+
+### A. Opening the tool
+**I do:** open `/`.
+**Ideal output:** totals on top, then a panel for each project, most recently active first.
+
+```
+┌──────────────────────────────────────────────────────────┐
+│  TRACK-MY-BUILDS                          [+ PROJECT]    │
+│  PROJECTS 03    FEATURES 07    EFFORT 41h    BLOCKED 01  │
+├──────────────────────────────────────────────────────────┤
+│  PICK UP NEXT   TMB-14  Board with drag and keyboard     │
+├────────────────────────────┬─────────────────────────────┤
+│ TMB  track-my-builds       │ LOOM  loomis                │
+│ ▓▓▓░░░░░░░ 3/11 features   │ ▓░░░░░░░░░ 1/6 features     │
+│ me 12h · agent 4h          │ me 6h · agent 3h            │
+│ active today               │ active 3d ago · 1 blocked   │
+└────────────────────────────┴─────────────────────────────┘
+```
+
+### B. Opening one project
+**I do:** click `TMB`.
+**Ideal output:** its numbers and burndown, with the board below.
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ TMB  track-my-builds       target 31 Mar   [PLAN]        │
+│ FEATURES 3/11   EFFORT 16h   COMMITS 24   BUGS 2 open    │
+├─────────────────────────────┬────────────────────────────┤
+│ BURNDOWN                    │ EFFORT BY STORY            │
+│ █▇▇▆▅▅▄ ···                 │ US-1 ▓▓▓▓▓▓▓ 13h           │
+│                             │ US-2 ▓▓ 3h                 │
+├─────────┬─────────┬─────────┴───┬───────────┬────────────┤
+│ BACKLOG │ READY   │ IN PROGRESS │ IN REVIEW │ DONE       │
+└─────────┴─────────┴─────────────┴───────────┴────────────┘
+```
+
+### C. Work was added halfway
+**I do:** add five tasks in the middle of a project.
+**Ideal output:** the burndown rises that day and labels it "5 tasks added", so it doesn't look as if I went backwards.
+
+## Not in this story
+
+- Tokens, automatic time, or a public page
+- Scores for productivity. The tool shows what happened and doesn't grade me
+
+## Progress
+
+| Feature | Needs | Status | Tasks done |
+|---|---|---|---|
+| F8 Main dashboard | F5, F6, F7 | backlog | 0 / 4 |
+| F9 Project dashboard | F8 | backlog | 0 / 4 |
+| F10 Burndown | F9 | backlog | 0 / 4 |
+| F11 Pass the acceptance test | all | backlog | 0 / 4 |
+
+---
+
+## F8: Main dashboard
+
+**Goal:** all my projects on one screen.
+
+**Acceptance criteria**
+- [ ] Shows totals for active projects, features delivered, effort (me and agent) and open blockers.
+- [ ] Effort and features can be shown for this week, this month or all time.
+- [ ] Each project shows its progress, effort, blockers and last activity, and opens its own dashboard.
+- [ ] "Pick up next" shows work in progress first, then the highest-priority ready item.
+- [ ] Every number opens the items behind it.
+- [ ] Archived projects are left out unless I ask for them.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F8-T1 | Define each number, with a worked example | Each has one written rule and an expected value for the sample project | S | | backlog | |
+| F8-T2 | API for the dashboard numbers | Tests give the expected values | M | | backlog | |
+| F8-T3 | Build the page | Scenario A works at 1440 and 1280 wide, and with no data | M | | backlog | |
+| F8-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** grouping and summing in SQL, shaping data for a screen.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F9: Project dashboard
+
+**Goal:** the health of one project, with its board in the same place.
+
+**Acceptance criteria**
+- [ ] Shows features delivered, effort, commits, open bugs, blockers and target date.
+- [ ] Shows effort by story, with my time and the agent's apart.
+- [ ] Shows the usual effort for S, M and L tasks once there are at least five finished tasks of that size.
+- [ ] The board from F3 and the charts are two tabs of this page, and moving a card updates the numbers.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F9-T1 | API for one project's numbers | Tests give the expected values | S | | backlog | |
+| F9-T2 | Build the page around the board | Scenario B works at 1440 and 1280 wide | M | | backlog | |
+| F9-T3 | Effort by story and by size | Too little data says so instead of showing an average | S | | backlog | |
+| F9-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** reusing code without over-building it.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F10: Burndown
+
+**Goal:** see how much work is left over time, and whether the target date is realistic.
+
+**Acceptance criteria**
+- [ ] Shows tasks left at the end of each day, for the project or one story.
+- [ ] With a target date, a guide line shows the steady pace needed to reach it. Without one, there is no guide line.
+- [ ] Added, dropped and reopened tasks are marked on the day they happened.
+- [ ] Days without work show as flat, not missing.
+- [ ] With under two days of history, it says so instead of drawing a chart.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F10-T1 | Work out three examples by hand | Normal, work added, task reopened | S | | backlog | |
+| F10-T2 | API that rebuilds each day from the history | Matches the three examples | M | | backlog | |
+| F10-T3 | Draw the chart in the agreed look | Scenario C works, and exact values can be read | M | | backlog | |
+| F10-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
+
+**Go to learn:** working through time day by day, time zones.
+
+**To settle in this feature**
+- When a feature moves to another story, does its past move with it in the burndown of one story? The history holds enough for either answer.
+
+**Decisions**
+
+**D12 · 2026-12-26 · The burndown counts tasks, at first** (F10-T2)
+- *Why:* it is exact and easy to check by hand. Proposed by Claude, agreed by Hritesh.
+- *Result:* bugs are not in the line; the project dashboard counts them separately. Sizes are stored, so weighing by size can be added later.
+**Blockers:** none
+**Comments:** none
+
+---
+
+## F11: Pass the acceptance test
+
+**Goal:** be ready for daily use, and prove it.
+
+**Acceptance criteria**
+- [ ] The tool is one program that runs without the development setup.
+- [ ] I can make a backup and restore it.
+- [ ] Every line of the [acceptance test](../EPIC-1.md#acceptance-test-uat) passes, signed off by Hritesh.
+
+| ID | Task | Done when | Size | Effort | Status | Blocker |
+|---|---|---|---|---|---|---|
+| F11-T1 | Build the screens into the Go program | It runs from a folder outside the project | S | | backlog | |
+| F11-T2 | Back up and restore | A restored copy matches the original | S | | backlog | |
+| F11-T3 | Run the acceptance test | Results written in the epic, with each failure logged as a bug | M | | backlog | |
+| F11-T4 | Fix the failures and test again | Every line passes | M | | backlog | |
+
+**Go to learn:** building one program that contains its own files.
+
+**Decisions:** none
+**Blockers:** none
+**Comments:** none

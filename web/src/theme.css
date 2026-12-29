@@ -1,0 +1,40 @@
+/* Colours and sizes from the accepted mockup (F1-T2). */
+:root {
+  --cabinet: #0a0c15;
+  --panel: #1a1e30;
+  --text: #f4f6ee;
+  --amber: #ff9d2a;
+  --green: #a8dc74;
+}
+
+body {
+  margin: 0;
+  background: var(--cabinet);
+  color: var(--text);
+  font: 18px/1.5 Consolas, 'Lucida Console', monospace;
+}
+
+main {
+  max-width: 720px;
+  margin: 64px auto;
+  padding: 0 24px;
+}
+
+h1 {
+  color: var(--amber);
+}
+
+.panel {
+  background: var(--panel);
+  padding: 22px 24px;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel .big {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--green);
+}
