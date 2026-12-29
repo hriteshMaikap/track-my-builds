@@ -42,7 +42,7 @@
 
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
-| F1 Add and see projects | none | in_progress | 2 / 7 |
+| F1 Add and see projects | none | in_progress | 5 / 7 |
 | F2 Build the plan | F1 | backlog | 0 / 6 |
 | F3 Move work on a board | F2 | backlog | 0 / 4 |
 
@@ -75,9 +75,9 @@
 | F1-T1 | Design the data model for the whole MVP | Tested on a temporary database and written in [data-model.md](../data-model.md) | M | | done | |
 | F1-T2 | Mock up the main dashboard, project dashboard and item page: [mockup](../mockups/index.html) | Hritesh agrees the look and the layout | M | | done | |
 | F1-T3 | Install Go and set up the project | One command starts a page saying it works | S | | in_review | |
-| F1-T4 | Create the database and handle later changes to its structure | A new and an existing database both start correctly | M | | backlog | |
-| F1-T5 | API to add, list, edit and archive projects | Tested, including duplicate and invalid keys | S | | backlog | |
-| F1-T6 | Landing page with "Add project" | Scenario A works, and a new project appears without a reload | M | | backlog | |
+| F1-T4 | Create the database and handle later changes to its structure | A new and an existing database both start correctly | M | | done | |
+| F1-T5 | API to add, list, edit and archive projects | Tested, including duplicate and invalid keys | S | | done | |
+| F1-T6 | Landing page with "Add project" | Scenario A works, and a new project appears without a reload | M | | done | |
 | F1-T7 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** packages and modules, functions, structs, errors as values, a small web server, talking to a database.
@@ -102,6 +102,11 @@
 - *Why:* old commit messages contain the key, and changing a type would break the items below it. Proposed by Claude.
 - *Considered:* keeping a list of old keys, which can be added later if needed.
 
+**D13 · 2026-12-29 · `modernc.org/sqlite` connects Go to SQLite** (F1-T4)
+- *Why:* it is written in Go, so building needs no C compiler on Windows. Proposed by Claude.
+- *Considered:* `mattn/go-sqlite3`, widely used, but it needs a C compiler.
+- *Cost:* the first build is slow, because it compiles all of SQLite. It took about 3 minutes here together with the tests.
+
 **Blockers:** none
 
 **Comments**
@@ -112,6 +117,10 @@
 - 2026-12-26 · F1-T2 · Claude · Second version: larger text, dark panels, no texture behind words. The project page is split into Board and Progress tabs, cards show less, and recent activity is folded away.
 - 2026-12-26 · F1-T2 · Hritesh · Accepted the second version.
 - 2026-12-26 · F1-T3 · Claude · Installed Go 1.27.5 from go.dev (checksum verified). `go run .` starts the program, opens the browser and shows a React page that gets its answer from Go. It accepts connections from this computer only. Tested: 5 server checks, starting it twice, and the page when Go is not running. Only the Go standard library is used. Reading guide: [F1-T3](../go/F1-T3.md).
+- 2026-12-29 · F1-T4 · Claude · The database is created on first start from numbered SQL files. Each file runs once, and a failed one leaves nothing behind. A database from a newer version is refused.
+- 2026-12-29 · F1-T5 · Claude · Projects can be added, listed, edited, archived and brought back. Every change is written to the history. Requests from other websites are refused.
+- 2026-12-29 · F1-T6 · Claude · The landing page in the accepted look, with add, edit and archive. The scoreboard shows only active projects for now, because effort, features and blockers can't be recorded yet. Checked in the browser at 1440 and 1280 wide. Reading guide: [F1-T4 and F1-T5](../go/F1-T4-T5.md).
+- 2026-12-29 · F1-T4 to F1-T6 · Hritesh · Accepted.
 
 ---
 

@@ -29,4 +29,6 @@ if [[ ! -f $built ]] || [[ -n $(find web -path web/node_modules -prune -o -path 
 fi
 
 echo "Starting track-my-builds. The first start can take a minute or two..."
-exec go run . "$@"
+# Not "go run": that starts a second process, which can keep running after this one stops.
+go build -o bin/tmb.exe .
+exec bin/tmb.exe "$@"

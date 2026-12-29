@@ -5,7 +5,7 @@
 | [EPIC-1.md](EPIC-1.md) | What the MVP is, its rules, the acceptance test and epic-wide decisions |
 | [data-model.md](data-model.md) | The database tables, their rules and the main queries |
 | [mockups/index.html](mockups/index.html) | Clickable mockup of the main screens, with example figures. Open it in a browser |
-| [go/](go/F1-T3.md) | Reading guides for the Go code, one for each task that adds some |
+| [go/F1-T3](go/F1-T3.md), [go/F1-T4-T5](go/F1-T4-T5.md) | Reading guides for the Go code, in order |
 | [US-1](stories/US-1-run-a-project.md) | Run a project: plan, items, board |
 | [US-2](stories/US-2-keep-the-record.md) | Keep the record: comments, decisions, blockers, effort, commits |
 | [US-3](stories/US-3-see-the-numbers.md) | See the numbers: dashboards, burndown, acceptance test |

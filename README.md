@@ -20,10 +20,12 @@ In PowerShell, where plain `bash` may open WSL instead:
 
 It installs packages the first time, rebuilds the screens if they changed, starts the program and opens http://127.0.0.1:7410. Press Ctrl+C to stop, and run it again after changing any code. Only this computer can connect.
 
+Your data is in `.track-my-builds/tmb.db` in your home folder, outside OneDrive. To try things without touching it, use another file: `./start.sh -db bin/try.db`.
+
 ## While developing
 
 | To | Run |
 |---|---|
 | Test the Go code | `go test ./...` |
-| See screen changes at once | `go run . -open=false`, then `npm --prefix web run dev` in a second terminal |
+| See screen changes at once | `./start.sh -open=false`, then `npm --prefix web run dev` in a second terminal |
 | Rebuild the screens | `npm --prefix web run build` |
