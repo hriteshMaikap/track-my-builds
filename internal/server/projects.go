@@ -80,6 +80,10 @@ func writeError(w http.ResponseWriter, err error) {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": invalid.Message, "field": invalid.Field})
 	case errors.Is(err, store.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That project does not exist."})
+	case errors.Is(err, store.ErrItemNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That item does not exist."})
+	case errors.Is(err, store.ErrCriterionNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That criterion is no longer there. Reload the page."})
 	default:
 		log.Println("error:", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Something went wrong. The details are in the terminal."})

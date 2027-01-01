@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	"trackmybuilds/internal/store"
 )
@@ -30,6 +31,15 @@ func New(webDir string, data *store.Store) http.Handler {
 	mux.HandleFunc("PUT /api/projects/{key}", a.editProject)
 	mux.HandleFunc("POST /api/projects/{key}/archive", a.setArchived(true))
 	mux.HandleFunc("POST /api/projects/{key}/restore", a.setArchived(false))
+	mux.HandleFunc("GET /api/projects/{key}/plan", a.getPlan)
+	mux.HandleFunc("POST /api/projects/{key}/items", a.addItem)
+	mux.HandleFunc("GET /api/items/{id}", a.getItem)
+	mux.HandleFunc("PATCH /api/items/{id}", a.changeItem)
+	mux.HandleFunc("POST /api/items/{id}/move", a.moveItem)
+	mux.HandleFunc("POST /api/items/{id}/criteria", a.addCriterion)
+	mux.HandleFunc("PATCH /api/items/{id}/criteria/{criterion}", a.tickCriterion)
+	mux.HandleFunc("DELETE /api/items/{id}/criteria/{criterion}", a.removeCriterion)
+	mux.HandleFunc("GET /api/tags", a.listTags)
 	mux.HandleFunc("/api/", handleUnknownAPI)
 	mux.Handle("/", screens(webDir))
 	return onlyFromHere(mux)
@@ -61,11 +71,17 @@ func handleUnknownAPI(w http.ResponseWriter, r *http.Request) {
 }
 
 // screens serves the built React files, or explains how to build them.
+// Project and item pages are all index.html: React reads the address itself.
 func screens(webDir string) http.Handler {
 	files := http.FileServer(http.Dir(webDir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, err := os.Stat(filepath.Join(webDir, "index.html")); err != nil {
+		page := filepath.Join(webDir, "index.html")
+		if _, err := os.Stat(page); err != nil {
 			http.Error(w, "The screens are not built yet. Run: npm --prefix web run build", http.StatusServiceUnavailable)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/p/") || strings.HasPrefix(r.URL.Path, "/i/") {
+			http.ServeFile(w, r, page)
 			return
 		}
 		files.ServeHTTP(w, r)

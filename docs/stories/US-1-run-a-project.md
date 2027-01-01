@@ -42,8 +42,8 @@
 
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
-| F1 Add and see projects | none | in_progress | 5 / 7 |
-| F2 Build the plan | F1 | backlog | 0 / 6 |
+| F1 Add and see projects | none | in_progress | 6 / 7 |
+| F2 Build the plan | F1 | in_progress | 5 / 6 |
 | F3 Move work on a board | F2 | backlog | 0 / 4 |
 
 ---
@@ -74,7 +74,7 @@
 |---|---|---|---|---|---|---|
 | F1-T1 | Design the data model for the whole MVP | Tested on a temporary database and written in [data-model.md](../data-model.md) | M | | done | |
 | F1-T2 | Mock up the main dashboard, project dashboard and item page: [mockup](../mockups/index.html) | Hritesh agrees the look and the layout | M | | done | |
-| F1-T3 | Install Go and set up the project | One command starts a page saying it works | S | | in_review | |
+| F1-T3 | Install Go and set up the project | One command starts a page saying it works | S | | done | |
 | F1-T4 | Create the database and handle later changes to its structure | A new and an existing database both start correctly | M | | done | |
 | F1-T5 | API to add, list, edit and archive projects | Tested, including duplicate and invalid keys | S | | done | |
 | F1-T6 | Landing page with "Add project" | Scenario A works, and a new project appears without a reload | M | | done | |
@@ -121,6 +121,8 @@
 - 2026-12-29 · F1-T5 · Claude · Projects can be added, listed, edited, archived and brought back. Every change is written to the history. Requests from other websites are refused.
 - 2026-12-29 · F1-T6 · Claude · The landing page in the accepted look, with add, edit and archive. The scoreboard shows only active projects for now, because effort, features and blockers can't be recorded yet. Checked in the browser at 1440 and 1280 wide. Reading guide: [F1-T4 and F1-T5](../go/F1-T4-T5.md).
 - 2026-12-29 · F1-T4 to F1-T6 · Hritesh · Accepted.
+- 2026-12-29 · F1-T3 · Hritesh · Accepted. Proofread started with the first guide.
+- 2027-01-01 · F1-T7 · Hritesh · Learning is set aside for now, to focus on the build. The proofreads wait in the backlog.
 
 ---
 
@@ -138,11 +140,11 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F2-T1 | API to create, edit, reorder and move items, with history | Tested, including invalid parents | M | | backlog | |
-| F2-T2 | API for acceptance criteria | Can be added, ticked and removed | S | | backlog | |
-| F2-T3 | Plan page as a tree, with fast entry | Scenario B works from start to finish | M | | backlog | |
-| F2-T4 | Item page | Every field can be read and edited, and its link works after a refresh | M | | backlog | |
-| F2-T5 | Load loomis US-1 as a sample project | One command opens it in its own database file, so it never mixes with my real numbers | S | | backlog | |
+| F2-T1 | API to create, edit, reorder and move items, with history | Tested, including invalid parents | M | | done | |
+| F2-T2 | API for acceptance criteria | Can be added, ticked and removed | S | | done | |
+| F2-T3 | Plan page as a tree, with fast entry | Scenario B works from start to finish | M | | done | |
+| F2-T4 | Item page | Every field can be read and edited, and its link works after a refresh | M | | done | |
+| F2-T5 | Load loomis US-1 as a sample project | One command opens it in its own database file, so it never mixes with my real numbers | S | | done | |
 | F2-T6 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** methods, slices and maps, custom types for fixed values, database transactions, writing tests.
@@ -152,8 +154,25 @@
 **D11 · 2026-12-26 · Every project uses all the levels, at first** (F2-T1)
 - *Why:* numbers then mean the same in every project. Proposed by Claude, agreed by Hritesh.
 - *Would change it:* small projects feeling like too much typing.
+
+**D14 · 2027-01-01 · Dropping an item drops the unfinished work inside it** (F2-T1)
+- *Why:* otherwise its open tasks would keep counting as work to do. Finished work stays done, because it happened. Proposed by Claude.
+- *Result:* the page asks first. Each item is brought back separately, from the top down.
+- *Considered:* refusing until everything inside is finished or dropped, which means many clicks to abandon a feature.
+- *Would change it:* dropping things by mistake often enough to need "bring back everything".
+
+**D15 · 2027-01-01 · The sample project runs on its own port, 7411** (F2-T5)
+- *Why:* it can be open beside the real one, and the address shows which is which. Proposed by Claude.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F2-T1 · Claude · Items can be added, edited, reordered, moved and dropped, and every change is in the history. Tested with 12 kinds of invalid item. Status can be changed here too, because the item page needs it, so a feature with unmet criteria is already refused. F3-T1 covers the remaining status rules.
+- 2027-01-01 · F2-T2 · Claude · Criteria can be added, ticked and removed. The text can't be edited: remove it and add it again. A finished feature can't get a new or unticked criterion.
+- 2027-01-01 · F2-T3 · Claude · Scenario B works with the keyboard alone: Enter saves and starts the next item, Shift+Enter goes one level in. Checked in the browser at 1280 wide.
+- 2027-01-01 · F2-T4 · Claude · Every field can be edited, and links work after a refresh. The history is recorded but not shown yet: that is F4-T2.
+- 2027-01-01 · F2-T5 · Claude · `./start.sh -sample` opens loomis US-1 with its real statuses: 6 features and 29 tasks, 12 done. Its history starts on the day it is loaded, so the burndown examples in F10 need dates of their own.
+- 2027-01-01 · F2-T1 to F2-T5 · Hritesh · Accepted.
 
 ---
 

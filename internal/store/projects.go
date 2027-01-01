@@ -63,42 +63,50 @@ func (s *Store) Projects() ([]Project, error) {
 
 // AddProject saves a new project and returns it as stored.
 func (s *Store) AddProject(p Project) (Project, error) {
-	p.Key = strings.ToUpper(strings.TrimSpace(p.Key))
-	if !validKey.MatchString(p.Key) {
-		return Project{}, InvalidError{"key", "Use 2 to 5 letters, such as LOOM."}
-	}
-	p, err := tidy(p)
-	if err != nil {
-		return Project{}, err
-	}
-
-	err = inTransaction(s.db, func(tx *sql.Tx) error {
-		var usedBy string
-		err := tx.QueryRow("SELECT name FROM projects WHERE key = ?", p.Key).Scan(&usedBy)
-		if err == nil {
-			return InvalidError{"key", fmt.Sprintf("%s is already used by %s.", p.Key, usedBy)}
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
-
-		result, err := tx.Exec(`
-			INSERT INTO projects (key, name, description, repo_path, target_date)
-			VALUES (?, ?, ?, nullif(?, ''), nullif(?, ''))`,
-			p.Key, p.Name, p.Description, p.RepoPath, p.TargetDate)
-		if err != nil {
-			return err
-		}
-		id, err := result.LastInsertId()
-		if err != nil {
-			return err
-		}
-		return addProjectEvent(tx, id, "created", "", "", "")
+	err := inTransaction(s.db, func(tx *sql.Tx) error {
+		var err error
+		_, p, err = addProject(tx, p)
+		return err
 	})
 	if err != nil {
 		return Project{}, err
 	}
-	return s.project(p.Key)
+	return s.Project(p.Key)
+}
+
+// addProject checks and saves a project. It returns its row number and the
+// project as saved.
+func addProject(tx *sql.Tx, p Project) (int64, Project, error) {
+	p.Key = strings.ToUpper(strings.TrimSpace(p.Key))
+	if !validKey.MatchString(p.Key) {
+		return 0, p, InvalidError{"key", "Use 2 to 5 letters, such as LOOM."}
+	}
+	p, err := tidy(p)
+	if err != nil {
+		return 0, p, err
+	}
+
+	var usedBy string
+	err = tx.QueryRow("SELECT name FROM projects WHERE key = ?", p.Key).Scan(&usedBy)
+	if err == nil {
+		return 0, p, InvalidError{"key", fmt.Sprintf("%s is already used by %s.", p.Key, usedBy)}
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, p, err
+	}
+
+	result, err := tx.Exec(`
+		INSERT INTO projects (key, name, description, repo_path, target_date)
+		VALUES (?, ?, ?, nullif(?, ''), nullif(?, ''))`,
+		p.Key, p.Name, p.Description, p.RepoPath, p.TargetDate)
+	if err != nil {
+		return 0, p, err
+	}
+	row, err := result.LastInsertId()
+	if err != nil {
+		return 0, p, err
+	}
+	return row, p, addProjectEvent(tx, row, "created", "", "", "")
 }
 
 // EditProject changes everything except the key, which is fixed.
@@ -142,7 +150,7 @@ func (s *Store) EditProject(key string, changed Project) (Project, error) {
 	if err != nil {
 		return Project{}, err
 	}
-	return s.project(key)
+	return s.Project(key)
 }
 
 // SetArchived archives a project or brings it back.
@@ -170,12 +178,16 @@ func (s *Store) SetArchived(key string, archived bool) (Project, error) {
 	if err != nil {
 		return Project{}, err
 	}
-	return s.project(key)
+	return s.Project(key)
 }
 
-// project reads one project by its key.
-func (s *Store) project(key string) (Project, error) {
-	return scanProject(s.db.QueryRow(selectProject+" WHERE p.key = ?", key))
+// Project reads one project by its key.
+func (s *Store) Project(key string) (Project, error) {
+	p, err := scanProject(s.db.QueryRow(selectProject+" WHERE p.key = ?", key))
+	if errors.Is(err, sql.ErrNoRows) {
+		return Project{}, ErrNotFound
+	}
+	return p, err
 }
 
 // findProject reads a project inside a transaction, with its row id.

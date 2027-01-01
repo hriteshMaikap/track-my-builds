@@ -20,7 +20,9 @@ In PowerShell, where plain `bash` may open WSL instead:
 
 It installs packages the first time, rebuilds the screens if they changed, starts the program and opens http://127.0.0.1:7410. Press Ctrl+C to stop, and run it again after changing any code. Only this computer can connect.
 
-Your data is in `.track-my-builds/tmb.db` in your home folder, outside OneDrive. To try things without touching it, use another file: `./start.sh -db bin/try.db`.
+Your data is in `.track-my-builds/tmb.db` in your home folder, outside OneDrive.
+
+To try things without touching it, run `./start.sh -sample`. It opens an example project at http://127.0.0.1:7411, kept in its own file, `sample.db`. Delete that file to start the example again.
 
 ## While developing
 

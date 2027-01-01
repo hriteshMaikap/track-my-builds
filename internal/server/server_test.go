@@ -66,6 +66,9 @@ func TestScreensAndHealth(t *testing.T) {
 		{"health without screens", empty, "/api/health", http.StatusOK, `"status":"ok"`},
 		{"unknown API address", built, "/api/nope", http.StatusNotFound, "/api/nope"},
 		{"screens", built, "/", http.StatusOK, "the screens"},
+		{"link to a plan", built, "/p/LOOM/plan", http.StatusOK, "the screens"},
+		{"link to an item", built, "/i/LOOM-12", http.StatusOK, "the screens"},
+		{"missing file", built, "/assets/nope.js", http.StatusNotFound, ""},
 		{"screens not built", empty, "/", http.StatusServiceUnavailable, "npm --prefix web run build"},
 	}
 	for _, test := range tests {
@@ -93,6 +96,38 @@ func TestProjects(t *testing.T) {
 		{"archive", "POST", "/api/projects/LOOM/archive", "", http.StatusOK, `"archived":true`},
 		{"restore", "POST", "/api/projects/LOOM/restore", "", http.StatusOK, `"archived":false`},
 		{"listed", "GET", "/api/projects", "", http.StatusOK, "loomis 2"},
+	}
+	for _, step := range steps {
+		t.Run(step.name, func(t *testing.T) {
+			check(t, send(server, step.method, here+step.path, step.body), step.wantStatus, step.wantText)
+		})
+	}
+}
+
+func TestItems(t *testing.T) {
+	server := newServer(t, true)
+	steps := []struct {
+		name, method, path, body string
+		wantStatus               int
+		wantText                 string
+	}{
+		{"project", "POST", "/api/projects", `{"key":"LOOM","name":"loomis"}`, http.StatusCreated, ""},
+		{"empty plan", "GET", "/api/projects/LOOM/plan", "", http.StatusOK, `"items":[]`},
+		{"missing plan", "GET", "/api/projects/NOPE/plan", "", http.StatusNotFound, "project does not exist"},
+		{"epic", "POST", "/api/projects/LOOM/items", `{"type":"epic","title":"one"}`, http.StatusCreated, `"id":"LOOM-1"`},
+		{"story", "POST", "/api/projects/LOOM/items", `{"type":"story","parent":"LOOM-1","title":"two"}`, http.StatusCreated, `"parent":"LOOM-1"`},
+		{"wrong parent", "POST", "/api/projects/LOOM/items", `{"type":"task","parent":"LOOM-1","title":"x"}`, http.StatusUnprocessableEntity, "A task goes under a feature."},
+		{"second story", "POST", "/api/projects/LOOM/items", `{"type":"story","parent":"LOOM-1","title":"three"}`, http.StatusCreated, ""},
+		{"change", "PATCH", "/api/items/LOOM-2", `{"priority":"high","tags":["ui"]}`, http.StatusOK, `"priority":"high"`},
+		{"mistake", "PATCH", "/api/items/LOOM-2", `{"priority":"huge"}`, http.StatusUnprocessableEntity, `"field":"priority"`},
+		{"reorder", "POST", "/api/items/LOOM-3/move", `{"before":"LOOM-2"}`, http.StatusOK, ""},
+		{"reordered", "GET", "/api/items/LOOM-1", "", http.StatusOK, `"children":[{"id":"LOOM-3"`},
+		{"criterion", "POST", "/api/items/LOOM-2/criteria", `{"text":"it works"}`, http.StatusOK, `"criteria":[{"id":1,"text":"it works","met":false}]`},
+		{"tick", "PATCH", "/api/items/LOOM-2/criteria/1", `{"met":true}`, http.StatusOK, `"met":true`},
+		{"remove", "DELETE", "/api/items/LOOM-2/criteria/1", "", http.StatusOK, `"criteria":[]`},
+		{"remove again", "DELETE", "/api/items/LOOM-2/criteria/1", "", http.StatusNotFound, "no longer there"},
+		{"missing item", "GET", "/api/items/LOOM-99", "", http.StatusNotFound, "item does not exist"},
+		{"tags", "GET", "/api/tags", "", http.StatusOK, `"backend"`},
 	}
 	for _, step := range steps {
 		t.Run(step.name, func(t *testing.T) {

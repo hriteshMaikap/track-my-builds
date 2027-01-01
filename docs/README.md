@@ -26,6 +26,8 @@ These files track the work until the tool can do it itself.
 
 ## Learning Go: the proofread step
 
+**On hold since 2027-01-01**, so the build can go ahead. The proofread tasks wait in the backlog, and their features stay `in_progress` until then.
+
 Hritesh is new to Go, so every feature ends with a proofread task. It is part of the work, not an extra.
 
 1. **Before the code:** Claude introduces the Go ideas this feature needs, compared with TypeScript where that helps.

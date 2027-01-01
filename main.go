@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
+	"trackmybuilds/internal/sample"
 	"trackmybuilds/internal/server"
 	"trackmybuilds/internal/store"
 )
@@ -23,17 +24,26 @@ func main() {
 }
 
 func run() error {
-	port := flag.Int("port", 7410, "port to listen on")
+	port := flag.Int("port", 0, "port to listen on (default 7410, or 7411 with -sample)")
 	open := flag.Bool("open", true, "open the browser")
-	dbPath := flag.String("db", "", "database file (default: .track-my-builds/tmb.db in your home folder)")
+	dbPath := flag.String("db", "", "database file (default: in .track-my-builds in your home folder)")
+	useSample := flag.Bool("sample", false, "open an example project, kept in its own database file")
 	flag.Parse()
+
+	file, defaultPort := "tmb.db", 7410
+	if *useSample {
+		file, defaultPort = "sample.db", 7411
+	}
+	if *port == 0 {
+		*port = defaultPort
+	}
 
 	if *dbPath == "" {
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return fmt.Errorf("could not find your home folder: %w", err)
 		}
-		*dbPath = filepath.Join(home, ".track-my-builds", "tmb.db")
+		*dbPath = filepath.Join(home, ".track-my-builds", file)
 	}
 
 	// 127.0.0.1 means only this computer can connect.
@@ -48,6 +58,11 @@ func run() error {
 		return err
 	}
 	defer data.Close()
+	if *useSample {
+		if err := sample.Load(data); err != nil {
+			return fmt.Errorf("could not load the example project: %w", err)
+		}
+	}
 
 	url := "http://" + address
 	fmt.Println("track-my-builds is running at", url)

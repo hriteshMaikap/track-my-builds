@@ -1,0 +1,418 @@
+{
+  "project": {
+    "key": "LOOM",
+    "name": "loomis (sample)",
+    "description": "Example data to try things on. It is not part of your own numbers."
+  },
+  "items": [
+    {
+      "type": "epic",
+      "title": "loomis",
+      "description": "Turn what I collect into something I can learn from or build.",
+      "status": "in_progress",
+      "items": [
+        {
+          "type": "story",
+          "title": "Looms home",
+          "description": "As someone collecting ideas across several interests, when I open loomis, I want to see all my looms together and ask about them, so I can understand where my thinking is heading and choose which one to work on.",
+          "status": "in_progress",
+          "criteria": [
+            {
+              "text": "I can tell what each loom is about and when I last touched it, without opening it.",
+              "met": false
+            },
+            {
+              "text": "I can pick a loom to work on within about 10 seconds of arriving.",
+              "met": false
+            },
+            {
+              "text": "I can create a loom from the home page, and editing one is clearly a separate action.",
+              "met": true
+            },
+            {
+              "text": "I can save an idea from inside a loom, and it belongs to that loom.",
+              "met": false
+            },
+            {
+              "text": "I can ask about one loom or all of them, and open every source an answer cites.",
+              "met": false
+            },
+            {
+              "text": "When my looms don't hold an answer, I am told so.",
+              "met": false
+            },
+            {
+              "text": "Everything is still there after a restart.",
+              "met": false
+            }
+          ],
+          "items": [
+            {
+              "type": "feature",
+              "title": "See all my looms",
+              "description": "/loom shows every loom as a card, loaded from a real backend instead of the browser.",
+              "status": "done",
+              "criteria": [
+                {
+                  "text": "Each card shows the loom's name, goal, strand count and last activity.",
+                  "met": true
+                },
+                {
+                  "text": "Looms are ordered by latest activity.",
+                  "met": true
+                },
+                {
+                  "text": "Clicking a card opens that loom.",
+                  "met": true
+                },
+                {
+                  "text": "Loading, empty and \"backend not running\" each have their own clear state.",
+                  "met": true
+                },
+                {
+                  "text": "Data survives restarting both the app and the backend.",
+                  "met": true
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "Design the data model: looms, strands, their membership, links",
+                  "doneWhen": "Reviewed and written in data-model.md",
+                  "size": "M",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Set up the backend project and database",
+                  "doneWhen": "It starts with one command and creates its tables. See backend-setup.md",
+                  "size": "M",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Load the sample looms and strands",
+                  "doneWhen": "A fresh database shows the three sample looms",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "API to list looms with count and last activity",
+                  "doneWhen": "Tested, including with no looms",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Build the home page and loom card",
+                  "doneWhen": "Matches the criteria at 1440 and 1280 wide",
+                  "size": "M",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Loading, empty and offline states",
+                  "doneWhen": "Each one checked in the browser",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Give the home page loomis's own identity",
+                  "doneWhen": "Hritesh is happy with how it looks and moves",
+                  "size": "M",
+                  "status": "done"
+                }
+              ]
+            },
+            {
+              "type": "feature",
+              "title": "Create and manage looms",
+              "description": "Creating a loom belongs to the home page; editing belongs to the loom itself.",
+              "status": "done",
+              "criteria": [
+                {
+                  "text": "I can create a loom with only a name. A goal is optional.",
+                  "met": true
+                },
+                {
+                  "text": "I can edit a loom's name, goal, current problem and limits.",
+                  "met": true
+                },
+                {
+                  "text": "I can archive a loom and bring it back. Its strands are never deleted.",
+                  "met": true
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "API to create, edit, archive and restore",
+                  "doneWhen": "Tested, including empty and duplicate names",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "\"New loom\" on the home page, including the empty state",
+                  "doneWhen": "The new card appears without a reload",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Move editing into the loom; remove \"New project\" from the focus card",
+                  "doneWhen": "Create and edit no longer sit together",
+                  "size": "S",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "Archive and restore",
+                  "doneWhen": "Archived looms leave the home page and can be found again",
+                  "size": "S",
+                  "status": "done"
+                }
+              ]
+            },
+            {
+              "type": "feature",
+              "title": "Work inside a loom",
+              "description": "Opening a loom takes me to its Weave workspace, where I can also add new ideas.",
+              "status": "in_progress",
+              "criteria": [
+                {
+                  "text": "/loom/:id opens the loom's workspace, and the link works after a refresh.",
+                  "met": true
+                },
+                {
+                  "text": "A capture box there saves to this loom.",
+                  "met": false
+                },
+                {
+                  "text": "A new strand appears immediately; its concepts and links follow in the background.",
+                  "met": false
+                },
+                {
+                  "text": "If processing fails, the original text is kept and I can retry.",
+                  "met": false
+                },
+                {
+                  "text": "I can get back to all looms in one click.",
+                  "met": true
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "Route each loom to its own Weave workspace",
+                  "doneWhen": "Links, refresh and back button all work",
+                  "size": "M",
+                  "status": "done"
+                },
+                {
+                  "type": "task",
+                  "title": "API to save a strand to a loom",
+                  "doneWhen": "The original is stored before any processing",
+                  "size": "S",
+                  "status": "in_review"
+                },
+                {
+                  "type": "task",
+                  "title": "Process captures in the background: concepts, questions, links",
+                  "doneWhen": "A slow or missing model never blocks saving",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Capture box in the workspace, with progress and retry",
+                  "doneWhen": "Scenario C works from start to finish",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Move selection and drafts from the browser to the backend",
+                  "doneWhen": "Weave works as before with the browser's storage cleared",
+                  "size": "L",
+                  "status": "backlog"
+                }
+              ]
+            },
+            {
+              "type": "feature",
+              "title": "Loom direction",
+              "description": "Each loom keeps a short, current summary of where it is heading.",
+              "status": "backlog",
+              "criteria": [
+                {
+                  "text": "Each card shows a one-line direction based only on that loom's strands.",
+                  "met": false
+                },
+                {
+                  "text": "It updates in the background after the loom changes.",
+                  "met": false
+                },
+                {
+                  "text": "A loom with too little in it says so, instead of guessing.",
+                  "met": false
+                },
+                {
+                  "text": "I can correct the line, and my wording is not overwritten.",
+                  "met": false
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "Define the summary: about, recent change, still open",
+                  "doneWhen": "Written, with an ideal example for each sample loom",
+                  "size": "S",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Compare small models on those examples",
+                  "doneWhen": "One model chosen, with the results recorded here",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Generate and store summaries when a loom changes",
+                  "doneWhen": "Several quick captures cause one update, not several",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Show and correct the direction on the card",
+                  "doneWhen": "Scenario A works from start to finish",
+                  "size": "S",
+                  "status": "backlog"
+                }
+              ]
+            },
+            {
+              "type": "feature",
+              "title": "Ask one loom",
+              "description": "Ask a question about a single loom and get an answer built from its strands.",
+              "status": "backlog",
+              "criteria": [
+                {
+                  "text": "Every claim taken from my strands cites one, and the citation opens it.",
+                  "met": false
+                },
+                {
+                  "text": "Anything the model adds itself is labelled.",
+                  "met": false
+                },
+                {
+                  "text": "If the loom doesn't cover the question, the answer says so.",
+                  "met": false
+                },
+                {
+                  "text": "I can stop an answer while it is being written.",
+                  "met": false
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "Write test questions with ideal answers",
+                  "doneWhen": "At least 10, including 3 the loom can't answer",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Pick the strands that serve a question",
+                  "doneWhen": "The right strands are found for the test questions",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "API that answers with citations, as it is written",
+                  "doneWhen": "Citations only point to strands that were provided",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Chat box and answer view",
+                  "doneWhen": "Scenarios D and F work from start to finish",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Score answers against the test questions",
+                  "doneWhen": "Results recorded here, with the misses listed",
+                  "size": "S",
+                  "status": "backlog"
+                }
+              ]
+            },
+            {
+              "type": "feature",
+              "title": "Ask across looms",
+              "description": "Ask from the home page and get an answer that draws on every relevant loom.",
+              "status": "backlog",
+              "criteria": [
+                {
+                  "text": "The chat box on /loom covers all looms, and can be narrowed to one.",
+                  "met": false
+                },
+                {
+                  "text": "The answer names the looms it used, and each name opens that loom.",
+                  "met": false
+                },
+                {
+                  "text": "Unrelated looms are left out.",
+                  "met": false
+                },
+                {
+                  "text": "The chat box is hidden until there is something to ask about.",
+                  "met": false
+                }
+              ],
+              "items": [
+                {
+                  "type": "task",
+                  "title": "Add test questions that span looms",
+                  "doneWhen": "At least 6, with the looms each should use",
+                  "size": "S",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Choose relevant looms from their summaries, then their strands",
+                  "doneWhen": "The expected looms are chosen for the test questions",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Chat on the home page, with a loom filter",
+                  "doneWhen": "Scenario E works from start to finish",
+                  "size": "M",
+                  "status": "backlog"
+                },
+                {
+                  "type": "task",
+                  "title": "Check the whole story against its outcomes",
+                  "doneWhen": "Every outcome at the top is ticked or has a follow-up",
+                  "size": "S",
+                  "status": "backlog"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
