@@ -8,6 +8,7 @@ import { INSIDE, Lamp, QuickAdd, STATUS_NAMES } from './items'
 import { PixelText } from './pixels'
 import { lastView, Warning } from './project'
 import { go, Link } from './router'
+import { Timeline } from './Timeline'
 
 const ABOVE: Partial<Record<ItemType, ItemType>> = { story: 'epic', feature: 'story', task: 'feature', bug: 'feature' }
 
@@ -130,6 +131,8 @@ export function ItemPage({ id }: { id: string }) {
                   )}
                 </section>
               )}
+
+              <Timeline item={item} />
             </div>
 
             <aside className="panel">

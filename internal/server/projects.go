@@ -75,15 +75,12 @@ func readJSON(w http.ResponseWriter, r *http.Request, target any) bool {
 // writeError turns an error from the store into the right reply.
 func writeError(w http.ResponseWriter, err error) {
 	var invalid store.InvalidError
+	var missing store.NotFoundError
 	switch {
 	case errors.As(err, &invalid):
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": invalid.Message, "field": invalid.Field})
-	case errors.Is(err, store.ErrNotFound):
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That project does not exist."})
-	case errors.Is(err, store.ErrItemNotFound):
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That item does not exist."})
-	case errors.Is(err, store.ErrCriterionNotFound):
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "That criterion is no longer there. Reload the page."})
+	case errors.As(err, &missing):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": missing.Error()})
 	default:
 		log.Println("error:", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Something went wrong. The details are in the terminal."})

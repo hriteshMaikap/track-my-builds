@@ -16,7 +16,7 @@ It runs on one computer, for one person. It is not an AI application: it never c
 | Story | What I can do afterwards | Features | Tasks | Status |
 |---|---|---|---|---|
 | [US-1 Run a project](stories/US-1-run-a-project.md) | Add projects, break them down, move work across a board | F1–F3 | 17 | in_progress |
-| [US-2 Keep the record](stories/US-2-keep-the-record.md) | Log comments, decisions, blockers and effort, and link commits | F4–F7 | 16 | backlog |
+| [US-2 Keep the record](stories/US-2-keep-the-record.md) | Log comments, decisions, blockers and effort, and link commits | F4–F7 | 16 | in_progress |
 | [US-3 See the numbers](stories/US-3-see-the-numbers.md) | See all projects at a glance, and each one's burndown | F8–F11 | 16 | backlog |
 
 ## Screens

@@ -21,8 +21,13 @@ type Project struct {
 	LastActivity string `json:"lastActivity"`
 }
 
+// NotFoundError says what was asked for but isn't there, in words for the screen.
+type NotFoundError string
+
+func (e NotFoundError) Error() string { return string(e) }
+
 // ErrNotFound means there is no project with that key.
-var ErrNotFound = errors.New("there is no project with that key")
+var ErrNotFound = NotFoundError("That project does not exist.")
 
 // InvalidError is a mistake in what was typed, and the field it is in.
 type InvalidError struct {
@@ -230,11 +235,16 @@ func tidy(p Project) (Project, error) {
 }
 
 // addProjectEvent records a change to a project in the history.
-// Until the MCP connection exists, every change is made by "me".
 func addProjectEvent(tx *sql.Tx, id int64, action, field, before, after string) error {
+	return addEvent(tx, id, sql.NullInt64{}, "project", id, action, field, before, after)
+}
+
+// addEvent adds one line to the history. Until the MCP connection exists,
+// every change is made by "me". An empty text is saved as no value.
+func addEvent(tx *sql.Tx, projectRow int64, itemRow sql.NullInt64, subject string, subjectRow int64, action, field, before, after string) error {
 	_, err := tx.Exec(`
-		INSERT INTO events (project_id, actor, subject, subject_id, action, field, old_value, new_value)
-		VALUES (?, 'me', 'project', ?, ?, nullif(?, ''), nullif(?, ''), nullif(?, ''))`,
-		id, id, action, field, before, after)
+		INSERT INTO events (project_id, item_id, actor, subject, subject_id, action, field, old_value, new_value)
+		VALUES (?, ?, 'me', ?, ?, ?, nullif(?, ''), nullif(?, ''), nullif(?, ''))`,
+		projectRow, itemRow, subject, subjectRow, action, field, before, after)
 	return err
 }

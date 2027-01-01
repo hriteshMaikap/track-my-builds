@@ -13,7 +13,7 @@ type Criterion struct {
 }
 
 // ErrCriterionNotFound means the item has no such criterion.
-var ErrCriterionNotFound = errors.New("there is no such criterion on that item")
+var ErrCriterionNotFound = NotFoundError("That criterion is no longer there. Reload the page.")
 
 // AddCriterion adds a criterion to an epic, story or feature.
 func (s *Store) AddCriterion(itemID, text string) (ItemDetail, error) {

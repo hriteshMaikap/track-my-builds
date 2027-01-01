@@ -128,6 +128,18 @@ func TestItems(t *testing.T) {
 		{"remove again", "DELETE", "/api/items/LOOM-2/criteria/1", "", http.StatusNotFound, "no longer there"},
 		{"missing item", "GET", "/api/items/LOOM-99", "", http.StatusNotFound, "item does not exist"},
 		{"tags", "GET", "/api/tags", "", http.StatusOK, `"backend"`},
+		{"comment", "POST", "/api/items/LOOM-2/comments", `{"author":"agent","body":"hello"}`, http.StatusCreated, `"author":"agent"`},
+		{"empty comment", "POST", "/api/items/LOOM-2/comments", `{"body":""}`, http.StatusUnprocessableEntity, `"field":"body"`},
+		{"edit comment", "PATCH", "/api/comments/1", `{"body":"hello again"}`, http.StatusOK, "hello again"},
+		{"edit a missing comment", "PATCH", "/api/comments/x", `{"body":"x"}`, http.StatusNotFound, "comment does not exist"},
+		{"no decisions", "GET", "/api/projects/LOOM/decisions", "", http.StatusOK, "[]"},
+		{"decision", "POST", "/api/projects/LOOM/decisions", `{"title":"one","why":"because","item":"LOOM-2"}`, http.StatusCreated, `"number":1`},
+		{"replace it", "POST", "/api/projects/LOOM/decisions", `{"title":"two","why":"because","replaces":1}`, http.StatusCreated, `"replaces":1`},
+		{"edit decision", "PUT", "/api/projects/LOOM/decisions/2", `{"title":"two","why":"better"}`, http.StatusOK, `"why":"better"`},
+		{"edit a missing decision", "PUT", "/api/projects/LOOM/decisions/9", `{"title":"x","why":"x"}`, http.StatusNotFound, "decision does not exist"},
+		{"decisions", "GET", "/api/projects/LOOM/decisions", "", http.StatusOK, `"replacedBy":2`},
+		{"timeline", "GET", "/api/items/LOOM-2/timeline", "", http.StatusOK, `"comment":{"id":1,"author":"agent","body":"hello again"`},
+		{"missing timeline", "GET", "/api/items/LOOM-99/timeline", "", http.StatusNotFound, "item does not exist"},
 	}
 	for _, step := range steps {
 		t.Run(step.name, func(t *testing.T) {

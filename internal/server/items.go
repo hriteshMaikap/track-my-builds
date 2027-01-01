@@ -77,12 +77,12 @@ func (a api) tickCriterion(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &sent) {
 		return
 	}
-	item, err := a.store.TickCriterion(r.PathValue("id"), criterionID(r), sent.Met)
+	item, err := a.store.TickCriterion(r.PathValue("id"), pathNumber(r, "criterion"), sent.Met)
 	writeItem(w, item, err)
 }
 
 func (a api) removeCriterion(w http.ResponseWriter, r *http.Request) {
-	item, err := a.store.RemoveCriterion(r.PathValue("id"), criterionID(r))
+	item, err := a.store.RemoveCriterion(r.PathValue("id"), pathNumber(r, "criterion"))
 	writeItem(w, item, err)
 }
 
@@ -103,9 +103,9 @@ func writeItem(w http.ResponseWriter, item store.ItemDetail, err error) {
 	writeJSON(w, http.StatusOK, item)
 }
 
-// criterionID reads the number in the address. Anything else becomes 0, which
-// no criterion has.
-func criterionID(r *http.Request) int64 {
-	id, _ := strconv.ParseInt(r.PathValue("criterion"), 10, 64)
-	return id
+// pathNumber reads a number in the address. Anything else becomes 0, which
+// nothing has as its number.
+func pathNumber(r *http.Request, name string) int64 {
+	number, _ := strconv.ParseInt(r.PathValue(name), 10, 64)
+	return number
 }

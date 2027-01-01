@@ -66,7 +66,7 @@ type ItemChange struct {
 }
 
 // ErrItemNotFound means there is no item with that ID.
-var ErrItemNotFound = errors.New("there is no item with that ID")
+var ErrItemNotFound = NotFoundError("That item does not exist.")
 
 // parentType says what each type of item goes under.
 var parentType = map[string]string{
@@ -482,11 +482,7 @@ func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 
 // addItemEvent records a change to an item, or to something that belongs to it.
 func addItemEvent(tx *sql.Tx, item Item, subject string, subjectRow int64, action, field, before, after string) error {
-	_, err := tx.Exec(`
-		INSERT INTO events (project_id, item_id, actor, subject, subject_id, action, field, old_value, new_value)
-		VALUES (?, ?, 'me', ?, ?, ?, nullif(?, ''), nullif(?, ''), nullif(?, ''))`,
-		item.projectRow, item.row, subject, subjectRow, action, field, before, after)
-	return err
+	return addEvent(tx, item.projectRow, sql.NullInt64{Int64: item.row, Valid: true}, subject, subjectRow, action, field, before, after)
 }
 
 // oneLine trims a text and turns line breaks and repeated spaces into one space.

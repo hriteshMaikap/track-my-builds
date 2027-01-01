@@ -3,7 +3,7 @@ import { getPlan, messageOf, type Plan, type Project } from './api'
 import { PixelText } from './pixels'
 import { Link } from './router'
 
-// What the board and the plan share: both show one project.
+// What a project's pages share.
 
 /** Loads a project with everything in it. */
 export function usePlan(projectKey: string) {
@@ -36,24 +36,27 @@ export function useFocusNext() {
 
 const viewName = (projectKey: string) => `view-${projectKey}`
 
-/** Where to go back to from an item: the board or the plan, as it was left. */
+/** Where to go back to from an item: the project page it was left on. */
 export const lastView = (projectKey: string) => sessionStorage.getItem(viewName(projectKey)) ?? `/p/${projectKey}`
 
-type HeadProps = { projectKey: string; project?: Project; page: 'board' | 'plan'; children?: ReactNode }
+const PAGES = { board: 'Board', plan: 'Plan', decisions: 'Decisions' }
+type Page = keyof typeof PAGES
+type HeadProps = { projectKey: string; project?: Project; page: Page; children?: ReactNode }
 
 export function ProjectHead({ projectKey, project, page, children }: HeadProps) {
   useEffect(() => { document.title = `${projectKey} ${page}` }, [projectKey, page])
   useEffect(() => sessionStorage.setItem(viewName(projectKey), location.pathname + location.search))
-  const tab = (name: 'board' | 'plan', to: string) => (
-    <Link to={to} className="tab" aria-current={page === name ? 'page' : undefined}>{name === 'board' ? 'Board' : 'Plan'}</Link>
-  )
   return (
     <>
       <nav className="crumbs" aria-label="You are here"><Link to="/">All projects</Link> / <span>{projectKey}</span></nav>
       <h1><PixelText text={projectKey} size={4} /></h1>
       <p className="project-name">{project?.name}</p>
       <div className="row project-bar">
-        <nav className="tabs" aria-label="Project pages">{tab('board', `/p/${projectKey}`)}{tab('plan', `/p/${projectKey}/plan`)}</nav>
+        <nav className="tabs" aria-label="Project pages">
+          {(Object.keys(PAGES) as Page[]).map((name) => (
+            <Link key={name} to={`/p/${projectKey}${name === 'board' ? '' : `/${name}`}`} className="tab" aria-current={page === name ? 'page' : undefined}>{PAGES[name]}</Link>
+          ))}
+        </nav>
         {children}
       </div>
     </>

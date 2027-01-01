@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Epic** | [The MVP](../EPIC-1.md) |
-| **Status** | backlog |
+| **Status** | in_progress |
 | **Pages** | `/i/:id`, `/p/:key` |
 | **Features** | 4, with 16 tasks |
 
@@ -41,7 +41,7 @@
 
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
-| F4 Comments and decisions | F2 | backlog | 0 / 4 |
+| F4 Comments and decisions | F2 | in_progress | 3 / 4 |
 | F5 Blockers | F3 | backlog | 0 / 3 |
 | F6 Effort | F3 | backlog | 0 / 4 |
 | F7 Commits | F2 | backlog | 0 / 5 |
@@ -60,16 +60,27 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F4-T1 | API for comments and decisions | Tested, including replacing a decision | S | | backlog | |
-| F4-T2 | Timeline on the item page | Comments, decisions and history appear in one order | M | | backlog | |
-| F4-T3 | Decision list for the project | A decision can be found by a word in it | S | | backlog | |
+| F4-T1 | API for comments and decisions | Tested, including replacing a decision | S | | done | |
+| F4-T2 | Timeline on the item page | Comments, decisions and history appear in one order | M | | done | |
+| F4-T3 | Decision list for the project | A decision can be found by a word in it | S | | done | |
 | F4-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** optional values, combining results from several queries.
 
-**Decisions:** none
+**Decisions**
+
+**D17 · 2027-01-01 · Editing a decision corrects it, replacing it changes it** (F4-T1)
+- *Why:* fixing a typo shouldn't need a new decision, and changing your mind shouldn't hide what you thought before. Proposed by Claude.
+- *Result:* nothing stops an edit from changing the meaning, but the old wording stays in the history. Comments work the same way. Neither can be deleted.
+- *Would change it:* edits being used to change decisions quietly.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F4-T1 · Claude · Comments and decisions can be added and edited, by me or the agent. A decision can only be replaced once: after that, replace the newer one. No database change was needed.
+- 2027-01-01 · F4-T2 · Claude · Comments, decisions and history are in one list, newest first, 12 at a time. Changes can be hidden. Later edits to a comment or decision are saved in the history, but the page only marks an edited comment as "edited". Checked in the browser at 1280 and 400 wide.
+- 2027-01-01 · F4-T3 · Claude · A Decisions tab on each project. It finds words in any part of a decision, a number such as D3, or an item's ID. The search is kept in the address.
+- 2027-01-01 · F4-T1 to F4-T3 · Hritesh · Accepted.
 
 ---
 

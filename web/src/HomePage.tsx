@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { archiveProject, listProjects, messageOf, restoreProject, type Project } from './api'
+import { ago, longDate } from './dates'
 import { PixelText, Score } from './pixels'
 import { ProjectDialog } from './ProjectDialog'
 import { Link } from './router'
@@ -131,16 +132,4 @@ export function HomePage() {
       )}
     </>
   )
-}
-
-/** A moment as "today", "yesterday" or "5 days ago", counted in local days. */
-function ago(moment: string): string {
-  const midnight = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
-  const days = Math.round((midnight(new Date()) - midnight(new Date(moment))) / 86_400_000)
-  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`
-}
-
-/** "2027-03-31" as "31 March 2027". */
-function longDate(day: string): string {
-  return new Date(`${day}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }

@@ -274,6 +274,7 @@ summary + ul {
 /* Dialog */
 dialog {
   width: min(560px, 94vw);
+  max-height: 92vh;
   border: 4px solid var(--rail);
   background: var(--panel);
   color: var(--text);
@@ -293,7 +294,7 @@ dialog label, dialog p {
   margin-top: 16px;
 }
 
-dialog input, .field {
+dialog input, dialog .field, .field {
   display: block;
   width: 100%;
   background: var(--cabinet);
@@ -301,7 +302,7 @@ dialog input, .field {
   padding: 7px 10px;
 }
 
-dialog input[aria-invalid] {
+dialog [aria-invalid] {
   border-color: var(--red);
 }
 
@@ -792,4 +793,106 @@ aside form {
 
 @media (max-width: 1000px) {
   .lanes { grid-auto-columns: 230px; overflow-x: auto; }
+}
+
+/* Timeline and decisions */
+.small {
+  font-size: 16px;
+}
+
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment-form {
+  margin-bottom: 18px;
+}
+
+.comment-form .buttons {
+  margin-top: 8px;
+}
+
+.comment-form select {
+  width: auto;
+}
+
+.timeline > li {
+  padding: 14px 0;
+  border-top: 1px dashed var(--line);
+  overflow-wrap: anywhere;
+}
+
+/* Changes are quieter than what was written. */
+.timeline > .change {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  color: var(--quiet);
+}
+
+.change time {
+  flex: none;
+}
+
+.comment form {
+  margin-top: 8px;
+}
+
+.comment form .buttons {
+  margin-top: 8px;
+}
+
+.decision h3 {
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+.decision .row {
+  align-items: flex-start;
+}
+
+.decision .row .buttons {
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+.decision p {
+  margin-top: 8px;
+  max-width: 80ch;
+}
+
+.timeline .decision {
+  border-left: 4px solid var(--amber);
+  padding-left: 14px;
+}
+
+.is-replaced h3 {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.timeline .is-replaced {
+  border-color: var(--line);
+}
+
+.search {
+  margin-bottom: 10px;
+}
+
+.decision-list li {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+dialog details {
+  margin-top: 16px;
 }

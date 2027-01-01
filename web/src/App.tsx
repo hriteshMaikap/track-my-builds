@@ -1,4 +1,5 @@
 import { BoardPage } from './BoardPage'
+import { DecisionsPage } from './DecisionsPage'
 import { HomePage } from './HomePage'
 import { ItemPage } from './ItemPage'
 import { PixelText } from './pixels'
@@ -18,6 +19,7 @@ export function App() {
         <Link to="/" className="home-link"><PixelText text="track-my-builds" /></Link>
       </header>
       {place === 'p' && id && page === 'plan' ? <PlanPage key={id} projectKey={id} />
+        : place === 'p' && id && page === 'decisions' ? <DecisionsPage key={id} projectKey={id} />
         : place === 'p' && id ? <BoardPage key={id} projectKey={id} />
         : place === 'i' && id ? <ItemPage key={id} id={id} />
         : <main><p>There is no page here. <Link to="/">Go to all projects</Link></p></main>}
