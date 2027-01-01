@@ -1,12 +1,14 @@
 package store
 
-// Entry is one thing that happened to an item. It has a comment, a decision or
-// a change, and the other two are nil.
+// Entry is one thing that happened to an item. It has a comment, a
+// decision, a blocker or a change, and the other three are nil.
 type Entry struct {
 	ID       int64     `json:"id"`
 	At       string    `json:"at"`
 	Comment  *Comment  `json:"comment,omitempty"`
 	Decision *Decision `json:"decision,omitempty"`
+	Blocker  *Blocker  `json:"blocker,omitempty"`
+	Resolved bool      `json:"resolved"` // for a blocker: resolved here, not raised
 	Change   *Change   `json:"change,omitempty"`
 }
 
@@ -25,6 +27,7 @@ type Change struct {
 //
 // The history already holds all of it in order, so that decides the order. A
 // comment or decision appears once, where it was added, with its present text.
+// A blocker appears where it was raised and again where it was resolved.
 func (s *Store) Timeline(itemID string) ([]Entry, error) {
 	item, err := findItem(s.db, itemID)
 	if err != nil {
@@ -38,6 +41,10 @@ func (s *Store) Timeline(itemID string) ([]Entry, error) {
 	if err != nil {
 		return nil, err
 	}
+	blockers, err := listBlockers(s.db, item.row)
+	if err != nil {
+		return nil, err
+	}
 	commentByRow := map[int64]*Comment{}
 	for i := range comments {
 		commentByRow[comments[i].ID] = &comments[i]
@@ -45,6 +52,10 @@ func (s *Store) Timeline(itemID string) ([]Entry, error) {
 	decisionByRow := map[int64]*Decision{}
 	for i := range decisions {
 		decisionByRow[decisions[i].row] = &decisions[i]
+	}
+	blockerByRow := map[int64]*Blocker{}
+	for i := range blockers {
+		blockerByRow[blockers[i].ID] = &blockers[i]
 	}
 
 	// A removed criterion's number can be used again, so its text is the one
@@ -80,6 +91,9 @@ func (s *Store) Timeline(itemID string) ([]Entry, error) {
 			entry.Comment = commentByRow[subjectRow]
 		case "decision":
 			entry.Decision = decisionByRow[subjectRow]
+		case "blocker":
+			entry.Blocker = blockerByRow[subjectRow]
+			entry.Resolved = change.Action == "changed"
 		default:
 			entry.Change = &change
 		}

@@ -29,6 +29,24 @@ func (a api) editComment(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, comment, err)
 }
 
+func (a api) addBlocker(w http.ResponseWriter, r *http.Request) {
+	var sent struct{ Kind, Reason, CausedBy string }
+	if !readJSON(w, r, &sent) {
+		return
+	}
+	item, err := a.store.AddBlocker(r.PathValue("id"), sent.Kind, sent.Reason, sent.CausedBy)
+	reply(w, http.StatusCreated, item, err)
+}
+
+func (a api) resolveBlocker(w http.ResponseWriter, r *http.Request) {
+	var sent struct{ Resolution string }
+	if !readJSON(w, r, &sent) {
+		return
+	}
+	item, err := a.store.ResolveBlocker(r.PathValue("id"), pathNumber(r, "blocker"), sent.Resolution)
+	reply(w, http.StatusOK, item, err)
+}
+
 func (a api) listDecisions(w http.ResponseWriter, r *http.Request) {
 	decisions, err := a.store.Decisions(r.PathValue("key"))
 	reply(w, http.StatusOK, decisions, err)

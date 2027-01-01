@@ -31,7 +31,7 @@ It runs on one computer, for one person. It is not an AI application: it never c
 ## Rules the tool enforces
 
 1. Every change is kept in a history that is never edited, with who made it and when. The burndown depends on this.
-2. Blocked is not a status. An item is blocked while it has an open blocker.
+2. Blocked is not a status. An item is blocked while it has an open blocker, and can't be done until it is resolved.
 3. A feature can't be done until its acceptance criteria are met.
 4. Totals are always calculated from the items below. They are never typed in.
 5. IDs such as `LOOM-12` are never reused.

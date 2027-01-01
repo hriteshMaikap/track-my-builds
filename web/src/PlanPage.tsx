@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { addItem, messageOf, moveItem, type Item, type ItemType } from './api'
+import { BlockedTag, blockedInside } from './blockers'
 import { INSIDE, Lamp, QuickAdd } from './items'
 import { ProjectHead, useFocusNext, usePlan, Warning } from './project'
 import { Link } from './router'
@@ -103,6 +104,7 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
       {inside(parent).map((item) => {
         const types = INSIDE[item.type]
         const open = types.length > 0 && isOpen(item)
+        const hidden = blockedInside(items, item.id)
         const below = items.filter((i) => i.parent === item.id && i.status !== 'dropped')
         return (
           <li key={item.id} className={`${item.type} ${item.status === 'dropped' ? 'is-dropped' : ''}`}>
@@ -115,6 +117,8 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
               <span className="hint">{item.id}</span>
               <span className="plan-title">
                 {item.type !== 'task' && <span className="tag">{item.type}</span>}
+                {item.blocked > 0 && <BlockedTag />}
+                {types.length > 0 && !open && hidden > 0 && <BlockedTag inside={hidden} />}
                 <Link to={`/i/${item.id}`} data-row={item.id}>{item.title}</Link>
               </span>
               <span className="plan-moves">

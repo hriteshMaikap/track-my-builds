@@ -1,19 +1,13 @@
-import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { addComment, editComment, getTimeline, messageOf, type Change, type Comment, type Entry, type ItemDetail, type Status } from './api'
-import { exactly } from './dates'
+import { BlockerText } from './blockers'
+import { exactly, lasted } from './dates'
 import { DecisionCard, DecisionDialog, type Writing } from './decisions'
-import { STATUS_NAMES } from './items'
+import { sendOnCtrlEnter, STATUS_NAMES } from './items'
 import { PixelText } from './pixels'
 
 const SHOWN = 12 // entries before "Show more"
 const WHO: Record<string, string> = { me: 'Me', agent: 'Agent' }
-
-/** Ctrl+Enter sends a comment. Enter alone starts a new line. */
-function sendOnCtrlEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return
-  event.preventDefault()
-  event.currentTarget.form!.requestSubmit()
-}
 
 /** Everything that happened to an item, newest first, with a place to add to it. */
 export function Timeline({ item }: { item: ItemDetail }) {
@@ -71,7 +65,7 @@ export function Timeline({ item }: { item: ItemDetail }) {
       </form>
       {problem && <p className="problem" role="alert">{problem}</p>}
 
-      {entries && chosen.length === 0 && <p className="hint">No comments or decisions yet.</p>}
+      {entries && chosen.length === 0 && <p className="hint">No comments, decisions or blockers yet.</p>}
       <ol className="timeline">
         {shown.map((entry) => (
           <li key={entry.id} className={entry.change ? 'change' : ''}>
@@ -83,6 +77,16 @@ export function Timeline({ item }: { item: ItemDetail }) {
                 onEdit={() => setWriting({ edit: entry.decision })}
                 onReplace={() => setWriting({ replace: entry.decision })}
               />
+            )}
+            {entry.blocker && (
+              <article className={entry.resolved ? 'blocker is-resolved' : 'blocker'} aria-label={entry.resolved ? 'Blocker resolved' : 'Blocker raised'}>
+                <p>
+                  <strong>{entry.resolved ? `Unblocked after ${lasted(entry.blocker.openMinutes)}` : 'Blocked'}</strong> <time className="hint small">{exactly(entry.at)}</time>
+                </p>
+                {entry.resolved
+                  ? <><p className="written">{entry.blocker.resolution}</p><p className="hint small">It was: {entry.blocker.reason}</p></>
+                  : <BlockerText blocker={entry.blocker} />}
+              </article>
             )}
             {entry.change && <><span>{describe(entry.change)}</span> <time className="hint small">{exactly(entry.at)}</time></>}
           </li>

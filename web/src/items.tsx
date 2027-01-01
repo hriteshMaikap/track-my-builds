@@ -12,6 +12,13 @@ export const INSIDE: Record<ItemType, ItemType[]> = {
   epic: ['story'], story: ['feature'], feature: ['task', 'bug'], task: [], bug: [],
 }
 
+/** Ctrl+Enter sends the form. Enter alone starts a new line. */
+export function sendOnCtrlEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return
+  event.preventDefault()
+  event.currentTarget.form!.requestSubmit()
+}
+
 /** A status as a cabinet lamp, always with its name. */
 export function Lamp({ status }: { status: Status }) {
   return <span className={`lamp ${status}`}>{STATUS_NAMES[status]}</span>

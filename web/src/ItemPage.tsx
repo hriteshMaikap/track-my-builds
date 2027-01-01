@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   addCriterion, addItem, changeItem, getItem, getPlan, listTags, messageOf, moveItem, removeCriterion, tickCriterion,
-  type Item, type ItemChange, type ItemDetail, type ItemType, type Status,
+  type Blocker, type Item, type ItemChange, type ItemDetail, type ItemType, type Status,
 } from './api'
+import { BlockedTag, canBeBlocked, OpenBlockers, RaiseDialog, ResolveDialog } from './blockers'
 import { DropDialog } from './DropDialog'
 import { INSIDE, Lamp, QuickAdd, STATUS_NAMES } from './items'
 import { PixelText } from './pixels'
@@ -22,6 +23,7 @@ export function ItemPage({ id }: { id: string }) {
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState<ItemType | null>(null)
   const [dropping, setDropping] = useState(false)
+  const [blocking, setBlocking] = useState<Blocker | 'new' | null>(null) // being resolved or raised
 
   /** Shows the item an action returns, or why it was refused. */
   async function show(action: Promise<ItemDetail>): Promise<boolean> {
@@ -108,6 +110,8 @@ export function ItemPage({ id }: { id: string }) {
                 )}
               </section>
 
+              <OpenBlockers item={item} onResolve={setBlocking} />
+
               {!isWork && <Criteria item={item} show={show} />}
 
               {!isWork && (
@@ -117,7 +121,7 @@ export function ItemPage({ id }: { id: string }) {
                     {item.children.map((child) => (
                       <li key={child.id} className={child.status === 'dropped' ? 'is-dropped' : ''}>
                         <span className="hint">{child.id}</span>
-                        <span>{child.type === 'bug' && <span className="tag">bug</span>}<Link to={`/i/${child.id}`}>{child.title}</Link></span>
+                        <span>{child.type === 'bug' && <span className="tag">bug</span>}{child.blocked > 0 && <BlockedTag />}<Link to={`/i/${child.id}`}>{child.title}</Link></span>
                         <Lamp status={child.status} />
                       </li>
                     ))}
@@ -171,13 +175,24 @@ export function ItemPage({ id }: { id: string }) {
                 </label>
               )}
               <Tags item={item} known={tags} onChange={(chosen) => change({ tags: chosen })} />
-              {item.status !== 'dropped' && <button className="quiet-button" onClick={() => setDropping(true)}>Drop this {item.type}</button>}
+              <div className="buttons">
+                {canBeBlocked(item) && <button className="quiet-button" onClick={() => setBlocking('new')}>{item.blocked ? 'Add another blocker' : "It's blocked"}</button>}
+                {item.status !== 'dropped' && <button className="quiet-button" onClick={() => setDropping(true)}>Drop this {item.type}</button>}
+              </div>
             </aside>
           </div>
         )}
       </main>
 
       <footer><kbd>Esc</kbd> Back to the project</footer>
+
+      {blocking && item && (() => {
+        const close = () => setBlocking(null)
+        const saved = (now: ItemDetail) => { setItem(now); setProblem(''); close() }
+        return blocking === 'new'
+          ? <RaiseDialog item={item} all={all} onSaved={saved} onClose={close} />
+          : <ResolveDialog item={item} blocker={blocking} onSaved={saved} onClose={close} />
+      })()}
 
       {dropping && item && (
         <DropDialog

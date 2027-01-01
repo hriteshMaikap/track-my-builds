@@ -26,6 +26,7 @@ type Item struct {
 	Tags          []string `json:"tags"`
 	CriteriaMet   int      `json:"criteriaMet"`
 	CriteriaTotal int      `json:"criteriaTotal"`
+	Blocked       int      `json:"blocked"` // how many blockers are open
 
 	// Row numbers, for use inside this package only.
 	row, projectRow int64
@@ -36,7 +37,8 @@ type Item struct {
 type ItemDetail struct {
 	Item
 	Criteria []Criterion `json:"criteria"`
-	Path     []Item      `json:"path"` // the items above it, from the epic down
+	Blockers []Blocker   `json:"blockers"` // open and resolved, the oldest first
+	Path     []Item      `json:"path"`     // the items above it, from the epic down
 	Children []Item      `json:"children"`
 }
 
@@ -96,7 +98,8 @@ const selectItem = `
 	       coalesce((SELECT group_concat(t.name, ',' ORDER BY t.name)
 	                 FROM item_tags x JOIN tags t ON t.id = x.tag_id WHERE x.item_id = i.id), ''),
 	       (SELECT count(met_at) FROM criteria c WHERE c.item_id = i.id),
-	       (SELECT count(*) FROM criteria c WHERE c.item_id = i.id)
+	       (SELECT count(*) FROM criteria c WHERE c.item_id = i.id),
+	       (SELECT count(*) FROM blockers b WHERE b.item_id = i.id AND b.resolved_at IS NULL)
 	FROM items i
 	JOIN projects p ON p.id = i.project_id
 	LEFT JOIN items above ON above.id = i.parent_id`
@@ -119,6 +122,9 @@ func (s *Store) Item(id string) (ItemDetail, error) {
 	detail := ItemDetail{Item: item, Path: []Item{}}
 
 	if detail.Criteria, err = listCriteria(s.db, item.row); err != nil {
+		return ItemDetail{}, err
+	}
+	if detail.Blockers, err = listBlockers(s.db, item.row); err != nil {
 		return ItemDetail{}, err
 	}
 	if detail.Children, err = listItems(s.db, "WHERE i.parent_id = ? ORDER BY i.position, i.id", item.row); err != nil {
@@ -264,6 +270,9 @@ func changeItem(tx *sql.Tx, id string, change ItemChange) error {
 	}
 
 	if item.Status == "dropped" && old.Status != "dropped" {
+		if err := closeBlockers(tx, item); err != nil {
+			return err
+		}
 		return dropBelow(tx, item)
 	}
 	return nil
@@ -385,6 +394,19 @@ func checkParent(tx *sql.Tx, itemType, key, parent string) (sql.NullInt64, error
 
 // checkStatus applies the rules for reaching a new status.
 func checkStatus(tx *sql.Tx, item Item) error {
+	if item.Status == "done" && item.Blocked > 0 {
+		blockers, err := listBlockers(tx, item.row)
+		if err != nil {
+			return err
+		}
+		var open []string
+		for _, b := range blockers {
+			if b.ResolvedAt == "" {
+				open = append(open, strings.TrimSuffix(oneLine(b.Reason), "."))
+			}
+		}
+		return InvalidError{"status", fmt.Sprintf("%s can't be done while it is blocked. Resolve this first: %s.", item.ID, strings.Join(open, "; "))}
+	}
 	if item.Status == "done" && item.Type == "feature" {
 		criteria, err := listCriteria(tx, item.row)
 		if err != nil {
@@ -431,6 +453,9 @@ func dropBelow(tx *sql.Tx, item Item) error {
 		if err := addItemEvent(tx, b, "item", b.row, "changed", "status", b.Status, "dropped"); err != nil {
 			return err
 		}
+		if err := closeBlockers(tx, b); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -472,7 +497,7 @@ func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 	var tags string
 	err := row.Scan(&i.row, &i.projectRow, &i.parentRow, &i.ID, &i.Project, &i.Type, &i.Parent,
 		&i.Title, &i.Description, &i.DoneWhen, &i.Status, &i.Priority, &i.Size, &i.Severity,
-		&tags, &i.CriteriaMet, &i.CriteriaTotal)
+		&tags, &i.CriteriaMet, &i.CriteriaTotal, &i.Blocked)
 	i.Tags = []string{}
 	if tags != "" {
 		i.Tags = strings.Split(tags, ",")

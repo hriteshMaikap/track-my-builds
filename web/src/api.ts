@@ -67,8 +67,10 @@ export type Item = {
   tags: string[]
   criteriaMet: number
   criteriaTotal: number
+  /** How many blockers are open. */
+  blocked: number
 }
-export type ItemDetail = Item & { criteria: { id: number; text: string; met: boolean }[]; path: Item[]; children: Item[] }
+export type ItemDetail = Item & { criteria: { id: number; text: string; met: boolean }[]; blockers: Blocker[]; path: Item[]; children: Item[] }
 export type Plan = { project: Project; items: Item[] }
 
 /** Only the fields that are sent change. */
@@ -85,7 +87,19 @@ export const tickCriterion = (id: string, criterion: number, met: boolean) => as
 export const removeCriterion = (id: string, criterion: number) => ask<ItemDetail>('DELETE', `/api/items/${id}/criteria/${criterion}`)
 export const listTags = () => ask<string[]>('GET', '/api/tags')
 
-// The record. Must match comments.go, decisions.go and timeline.go in internal/store.
+// The record. Must match comments.go, decisions.go, blockers.go and timeline.go in internal/store.
+export type Blocker = {
+  id: number
+  kind: string
+  reason: string
+  causedBy: string
+  causedByStatus: Status
+  openedAt: string
+  /** Empty while it is open. */
+  resolvedAt: string
+  resolution: string
+  openMinutes: number
+}
 export type Comment = { id: number; author: string; body: string; createdAt: string; editedAt: string }
 export type Decision = {
   number: number
@@ -103,13 +117,15 @@ export type Decision = {
   replacedBy: number
 }
 export type Change = { actor: string; subject: string; action: string; field: string; before: string; after: string; about: string }
-/** Has one of the three. */
-export type Entry = { id: number; at: string; comment?: Comment; decision?: Decision; change?: Change }
+/** Has one of the four. `resolved` is for a blocker: resolved here, not raised. */
+export type Entry = { id: number; at: string; comment?: Comment; decision?: Decision; blocker?: Blocker; resolved: boolean; change?: Change }
 export type DecisionText = Omit<Decision, 'number' | 'item' | 'replaces' | 'replacedBy'>
 
 export const getTimeline = (id: string) => ask<Entry[]>('GET', `/api/items/${id}/timeline`)
 export const addComment = (id: string, author: string, body: string) => ask<Comment>('POST', `/api/items/${id}/comments`, { author, body })
 export const editComment = (comment: number, body: string) => ask<Comment>('PATCH', `/api/comments/${comment}`, { body })
+export const addBlocker = (id: string, kind: string, reason: string, causedBy: string) => ask<ItemDetail>('POST', `/api/items/${id}/blockers`, { kind, reason, causedBy })
+export const resolveBlocker = (id: string, blocker: number, resolution: string) => ask<ItemDetail>('POST', `/api/items/${id}/blockers/${blocker}/resolve`, { resolution })
 export const listDecisions = (key: string) => ask<Decision[]>('GET', `/api/projects/${key}/decisions`)
 export const addDecision = (key: string, decision: DecisionText & { item: string; replaces: number }) => ask<Decision>('POST', `/api/projects/${key}/decisions`, decision)
 export const editDecision = (key: string, number: number, decision: DecisionText) => ask<Decision>('PUT', `/api/projects/${key}/decisions/${number}`, decision)

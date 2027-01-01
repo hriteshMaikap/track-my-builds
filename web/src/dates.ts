@@ -22,3 +22,10 @@ export function longDate(day: string): string {
 export function today(): string {
   return new Date().toLocaleDateString('sv-SE') // Swedish dates are written this way
 }
+
+/** A length of time in its largest whole unit, such as "3 hours". */
+export function lasted(minutes: number): string {
+  if (minutes < 1) return 'less than a minute'
+  const [count, unit] = minutes < 60 ? [minutes, 'minute'] : minutes < 1440 ? [Math.floor(minutes / 60), 'hour'] : [Math.floor(minutes / 1440), 'day']
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
+}

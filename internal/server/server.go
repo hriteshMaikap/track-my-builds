@@ -43,6 +43,8 @@ func New(webDir string, data *store.Store) http.Handler {
 	mux.HandleFunc("GET /api/items/{id}/timeline", a.getTimeline)
 	mux.HandleFunc("POST /api/items/{id}/comments", a.addComment)
 	mux.HandleFunc("PATCH /api/comments/{comment}", a.editComment)
+	mux.HandleFunc("POST /api/items/{id}/blockers", a.addBlocker)
+	mux.HandleFunc("POST /api/items/{id}/blockers/{blocker}/resolve", a.resolveBlocker)
 	mux.HandleFunc("GET /api/projects/{key}/decisions", a.listDecisions)
 	mux.HandleFunc("POST /api/projects/{key}/decisions", a.addDecision)
 	mux.HandleFunc("PUT /api/projects/{key}/decisions/{number}", a.editDecision)

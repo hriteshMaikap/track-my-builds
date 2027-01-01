@@ -42,7 +42,7 @@
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
 | F4 Comments and decisions | F2 | in_progress | 3 / 4 |
-| F5 Blockers | F3 | backlog | 0 / 3 |
+| F5 Blockers | F3 | in_progress | 2 / 3 |
 | F6 Effort | F3 | backlog | 0 / 4 |
 | F7 Commits | F2 | backlog | 0 / 5 |
 
@@ -95,18 +95,30 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F5-T1 | API to raise and resolve blockers | Tested, including several on one item | S | | backlog | |
-| F5-T2 | Raise, show and resolve on the item page and board | A blocked card is obvious without opening it | S | | backlog | |
+| F5-T1 | API to raise and resolve blockers | Tested, including several on one item | S | | done | |
+| F5-T2 | Raise, show and resolve on the item page and board | A blocked card is obvious without opening it | S | | done | |
 | F5-T3 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** dates and durations.
 
-**To settle in this feature**
-- Can an item be done while it still has an open blocker? Suggested: no, ask to resolve it first.
+**Decisions**
 
-**Decisions:** none
+**D18 · 2027-01-01 · An item can't be done while it has an open blocker** (F5-T1)
+- *Why:* finished work that is still stuck makes no sense, and resolving it records what it took. Suggested in the plan, built by Claude.
+- *Result:* every other move is allowed. Only the item's own blockers count, not those inside it. Finished or dropped work can't be blocked.
+- *Would change it:* resolving blockers only to get past the rule.
+
+**D19 · 2027-01-01 · Dropping an item resolves its blockers** (F5-T1)
+- *Why:* otherwise its blockers would stay open, and the time blocked would grow for ever. Proposed by Claude.
+- *Result:* each is recorded as "LOOM-12 was dropped." Bringing the item back doesn't open them again.
+- *Would change it:* often bringing back items that are still blocked.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F5-T1 · Claude · Blockers can be raised and resolved, several on one item. The cause can be an item in any project. The time open is calculated, never stored. A blocker's text can't be edited yet: resolve it and raise it again. No database change was needed.
+- 2027-01-01 · F5-T2 · Claude · Red marks on the board, the plan, the item page and its "Inside" list. A feature or story says how many are blocked inside it. B and R on the board block and resolve. The board resolves the oldest blocker first; the item page can resolve any. Checked in the browser at 1280 wide, and the item page at 400 wide too.
+- 2027-01-01 · F5-T1 and F5-T2 · Hritesh · Accepted.
 
 ---
 
