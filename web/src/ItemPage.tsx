@@ -3,8 +3,10 @@ import {
   addCriterion, addItem, changeItem, getItem, getPlan, listTags, messageOf, moveItem, removeCriterion, tickCriterion,
   type Item, type ItemChange, type ItemDetail, type ItemType, type Status,
 } from './api'
+import { DropDialog } from './DropDialog'
 import { INSIDE, Lamp, QuickAdd, STATUS_NAMES } from './items'
 import { PixelText } from './pixels'
+import { lastView, Warning } from './project'
 import { go, Link } from './router'
 
 const ABOVE: Partial<Record<ItemType, ItemType>> = { story: 'epic', feature: 'story', task: 'feature', bug: 'feature' }
@@ -43,7 +45,7 @@ export function ItemPage({ id }: { id: string }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing = (event.target as HTMLElement).closest('input:not([type=checkbox]), textarea, select, dialog')
-      if (event.key === 'Escape' && !typing && !event.defaultPrevented) go(`/p/${projectKey}/plan`)
+      if (event.key === 'Escape' && !typing && !event.defaultPrevented) go(lastView(projectKey))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -69,15 +71,12 @@ export function ItemPage({ id }: { id: string }) {
     <>
       <main>
         <nav className="crumbs" aria-label="You are here">
-          <Link to="/">All projects</Link> / <Link to={`/p/${projectKey}/plan`}>{projectKey} plan</Link>
+          <Link to="/">All projects</Link> / <Link to={lastView(projectKey)}>{projectKey}</Link>
           {item?.path.map((above) => <span key={above.id}> / <Link to={`/i/${above.id}`}>{above.title}</Link></span>)}
         </nav>
-        {problem && (
-          <div className="warning" role="alert">
-            <span>{problem}</span>
-            {item ? <button onClick={() => setProblem('')}>Close</button> : <button onClick={() => show(getItem(id))}>Try again</button>}
-          </div>
-        )}
+        {problem && (item
+          ? <Warning text={problem} action="Close" onAction={() => setProblem('')} />
+          : <Warning text={problem} action="Try again" onAction={() => show(getItem(id))} />)}
         {!item && !problem && <p>Loading {id}…</p>}
 
         {item && (
@@ -175,11 +174,12 @@ export function ItemPage({ id }: { id: string }) {
         )}
       </main>
 
-      <footer><kbd>Esc</kbd> Back to the plan</footer>
+      <footer><kbd>Esc</kbd> Back to the project</footer>
 
       {dropping && item && (
         <DropDialog
           item={item}
+          hasItemsInside={item.children.length > 0}
           onClose={() => setDropping(false)}
           onDrop={async () => {
             setDropping(false)
@@ -262,25 +262,5 @@ function Tags({ item, known, onChange }: { item: ItemDetail; known: string[]; on
       </div>
       <datalist id="known-tags">{known.filter((tag) => !item.tags.includes(tag)).map((tag) => <option key={tag} value={tag} />)}</datalist>
     </form>
-  )
-}
-
-function DropDialog({ item, onDrop, onClose }: { item: ItemDetail; onDrop: () => void; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    return () => element.close()
-  }, [])
-  return (
-    <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); onClose() }} aria-label={`Drop ${item.id}`}>
-      <h2><PixelText text={`Drop ${item.id}`} /></h2>
-      <p>Drop "{item.title}"? It leaves the plan, but its history is kept and you can bring it back.</p>
-      {item.children.length > 0 && <p><strong>Anything unfinished inside it is dropped too.</strong> You would bring those back one at a time.</p>}
-      <div className="buttons">
-        <button className="main-button" onClick={onDrop}>Drop it</button>
-        <button className="quiet-button" onClick={onClose} autoFocus>Keep it</button>
-      </div>
-    </dialog>
   )
 }

@@ -227,6 +227,38 @@ func TestDropping(t *testing.T) {
 	}
 }
 
+func TestStatusMoves(t *testing.T) {
+	s := openPlan(t)
+	// Work can go forwards, skip a status, and come back. Each move is one
+	// event with both statuses, which is what the burndown reads.
+	path := []string{"backlog", "ready", "in_progress", "in_review", "done", "in_progress", "done", "backlog"}
+	for i := 1; i < len(path); i++ {
+		if got := must(s.ChangeItem("TMB-4", ItemChange{Status: &path[i]}))(t).Status; got != path[i] {
+			t.Errorf("move %d: %s, want %s", i, got, path[i])
+		}
+		n := count(t, s, "SELECT count(*) FROM events WHERE id = (SELECT max(id) FROM events) AND field = 'status' AND old_value = '"+path[i-1]+"' AND new_value = '"+path[i]+"'")
+		if n != 1 {
+			t.Errorf("move %d: no event from %s to %s", i, path[i-1], path[i])
+		}
+	}
+	before := count(t, s, "SELECT count(*) FROM events")
+	must(s.ChangeItem("TMB-4", ItemChange{Status: ptr("backlog")}))(t)
+	if after := count(t, s, "SELECT count(*) FROM events"); after != before {
+		t.Error("moving to the same status was recorded as a change")
+	}
+
+	// Nothing moves on its own: the feature stays where it was.
+	for _, id := range []string{"TMB-4", "TMB-5"} {
+		must(s.ChangeItem(id, ItemChange{Status: ptr("done")}))(t)
+	}
+	if feature := must(s.Item("TMB-3"))(t); feature.Status != "backlog" {
+		t.Errorf("the feature moved on its own to %s", feature.Status)
+	}
+	// Blocked is not a status.
+	_, err := s.ChangeItem("TMB-4", ItemChange{Status: ptr("blocked")})
+	wantMistake(t, err, "status", "statuses")
+}
+
 func TestCriteria(t *testing.T) {
 	s := openPlan(t)
 	must(s.AddCriterion("TMB-3", "Works with the keyboard."))(t)

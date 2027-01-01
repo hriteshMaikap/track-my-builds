@@ -444,14 +444,6 @@ footer kbd:not(:first-child) {
 }
 
 /* Plan */
-.plan-head {
-  margin-bottom: 18px;
-}
-
-.plan-head h1 {
-  margin-bottom: 8px;
-}
-
 .plan-start {
   margin-bottom: 14px;
 }
@@ -622,4 +614,182 @@ aside form {
 
 @media (max-width: 1000px) {
   .item { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Project pages */
+.project-name {
+  margin: 8px 0 14px;
+}
+
+.project-bar {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tabs, .switch {
+  display: flex;
+}
+
+.tab {
+  padding: 7px 22px;
+  border: 2px solid var(--line);
+  text-decoration: none;
+}
+
+.tab + .tab, .switch button + button {
+  border-left: 0;
+}
+
+.tab[aria-current], .switch [aria-pressed="true"] {
+  background: var(--line);
+  font-weight: 700;
+}
+
+.tab:hover, .switch button:hover {
+  border-color: var(--quiet);
+}
+
+.switch button {
+  background: none;
+  border: 2px solid var(--line);
+  padding: 7px 16px;
+}
+
+.board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.board-tools .field {
+  width: 320px;
+}
+
+.suggestion {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border: 2px solid var(--green);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.suggestion .buttons {
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+.board-start {
+  margin-top: 12px;
+}
+
+/* Board */
+.lanes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+
+.lane {
+  --lit: #9aa0c0;
+  background: #131624;
+  border: 2px solid var(--rail);
+  border-top: 0;
+  padding: 16px 8px 10px;
+  min-height: 260px;
+  position: relative;
+  margin-top: 12px;
+}
+
+.lane.ready { --lit: #45b8ff; }
+.lane.in_progress { --lit: #ffd23d; }
+.lane.in_review { --lit: #ff6ad5; }
+.lane.done { --lit: #4be38a; }
+.lane.dropped { --lit: #6b6f86; }
+
+/* The stepped arch over a pinball lane */
+.lane::before {
+  content: "";
+  position: absolute;
+  inset: -12px -2px auto;
+  height: 16px;
+  background: var(--lit);
+  clip-path: polygon(
+    0 100%, 0 75%, 4px 75%, 4px 50%, 12px 50%, 12px 25%, 28px 25%, 28px 0,
+    calc(100% - 28px) 0, calc(100% - 28px) 25%, calc(100% - 12px) 25%, calc(100% - 12px) 50%, calc(100% - 4px) 50%, calc(100% - 4px) 75%, 100% 75%, 100% 100%
+  );
+}
+
+.lane.is-over {
+  background: #262b48;
+}
+
+.lane h2 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+  margin: 2px 6px 14px;
+}
+
+.lane h2 .hint {
+  font-weight: 400;
+}
+
+.card {
+  background: #252b43;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  cursor: grab;
+  overflow-wrap: anywhere;
+}
+
+.card a {
+  display: block;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.card a:hover {
+  text-decoration: underline;
+}
+
+.card p {
+  font-size: 16px;
+  margin-top: 6px;
+}
+
+.card .tag {
+  margin: 0 6px 0 0;
+}
+
+.card .loud {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.card-menu {
+  display: none;
+  font-size: 16px;
+  margin-top: 10px;
+  padding: 4px;
+}
+
+.card:hover .card-menu, .card:focus-within .card-menu {
+  display: block;
+}
+
+@media (hover: none) {
+  .card-menu { display: block; }
+}
+
+@media (max-width: 1000px) {
+  .lanes { grid-auto-columns: 230px; overflow-x: auto; }
 }

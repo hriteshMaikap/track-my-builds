@@ -18,6 +18,21 @@ const subscribe = (onChange: () => void) => {
 
 export const usePath = () => useSyncExternalStore(subscribe, () => location.pathname)
 
+/** The part of the address after the question mark. */
+export const useQuery = () => new URLSearchParams(useSyncExternalStore(subscribe, () => location.search))
+
+/** Changes some of it, without adding a step for the back button. Empty removes. */
+export function setQuery(change: Record<string, string>) {
+  const query = new URLSearchParams(location.search)
+  for (const [name, value] of Object.entries(change)) {
+    if (value) query.set(name, value)
+    else query.delete(name)
+  }
+  const text = query.toString()
+  history.replaceState(null, '', location.pathname + (text && `?${text}`))
+  window.dispatchEvent(new Event(MOVED))
+}
+
 /** A link inside the app. Ctrl-click and middle-click still open a new tab. */
 export function Link({ to, ...rest }: { to: string } & AnchorHTMLAttributes<HTMLAnchorElement>) {
   function onClick(event: MouseEvent) {

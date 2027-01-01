@@ -44,7 +44,7 @@
 |---|---|---|---|
 | F1 Add and see projects | none | in_progress | 6 / 7 |
 | F2 Build the plan | F1 | in_progress | 5 / 6 |
-| F3 Move work on a board | F2 | backlog | 0 / 4 |
+| F3 Move work on a board | F2 | in_progress | 3 / 4 |
 
 ---
 
@@ -188,16 +188,24 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F3-T1 | API to change status, applying the rules | Tested for every rule in the epic that affects status | M | | backlog | |
-| F3-T2 | Board with drag, menu and keyboard | Scenario C works from start to finish | M | | backlog | |
-| F3-T3 | Switch level and filter | The chosen view survives a refresh | S | | backlog | |
+| F3-T1 | API to change status, applying the rules | Tested for every rule in the epic that affects status | M | | done | |
+| F3-T2 | Board with drag, menu and keyboard | Scenario C works from start to finish | M | | done | |
+| F3-T3 | Switch level and filter | The chosen view survives a refresh | S | | done | |
 | F3-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** interfaces, keeping rules separate from the web and database code.
 
-**To settle in this feature**
-- Should a story move on its own when its features finish? Suggested: no, suggest the move and let me confirm it.
+**Decisions**
 
-**Decisions:** none
+**D16 · 2027-01-01 · Nothing moves on its own: the board suggests it** (F3-T1)
+- *Why:* whether a feature or story is finished is a judgement, and the history should only hold moves someone made. Suggested in the plan, built by Claude.
+- *Result:* when the last item inside something is finished, the board offers to move it to In review.
+- *Would change it:* always saying yes.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F3-T1 · Claude · The API from F2-T1 already changed status, so this task added tests for the rest: moving forwards, backwards and past a status, one event for each move, and nothing moving on its own. A feature can be done while tasks inside it are open, because the epic has no rule against it.
+- 2027-01-01 · F3-T2 · Claude · Cards move by dragging, from a menu, or with [ and ]. Scenario C works: a feature dragged to Done too early goes back, and the board says what is left. Dropping asks first. Checked in the browser at 1280 wide. Cards can't be reordered here: the plan sets the order, and priority comes first.
+- 2027-01-01 · F3-T3 · Claude · Tasks, features or stories, filtered by story or feature. The choice is kept in the address, so it survives a refresh and can be bookmarked. Bugs appear with the tasks.
+- 2027-01-01 · F3-T1 to F3-T3 · Hritesh · Accepted.

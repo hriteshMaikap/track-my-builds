@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { addItem, getPlan, messageOf, moveItem, type Item, type ItemType, type Plan } from './api'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { addItem, messageOf, moveItem, type Item, type ItemType } from './api'
 import { INSIDE, Lamp, QuickAdd } from './items'
-import { PixelText } from './pixels'
+import { ProjectHead, useFocusNext, usePlan, Warning } from './project'
 import { Link } from './router'
 
 /** Where something is being added. An empty parent means at the top. */
@@ -9,31 +9,13 @@ type Adding = { parent: string; type: ItemType }
 
 /** Everything in a project as a tree, made for typing a plan in quickly. */
 export function PlanPage({ projectKey }: { projectKey: string }) {
-  const [plan, setPlan] = useState<Plan | null>(null)
-  const [problem, setProblem] = useState('')
+  const { plan, setPlan, problem, setProblem, load } = usePlan(projectKey)
+  const { area, focusNext } = useFocusNext()
   const [adding, setAdding] = useState<Adding | null>(null)
   const [showDropped, setShowDropped] = useState(false)
   const [folds, setFolds] = useFolds(projectKey)
-  const tree = useRef<HTMLDivElement>(null)
-  const focusNext = useRef('') // the row to focus once the screen is up to date
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const moving = useRef(false)
-
-  const load = useCallback(async () => {
-    try {
-      setPlan(await getPlan(projectKey))
-      setProblem('')
-    } catch (error) {
-      setProblem(messageOf(error))
-    }
-  }, [projectKey])
-  useEffect(() => void load(), [load])
-  useEffect(() => { document.title = `${projectKey} plan` }, [projectKey])
-  useEffect(() => {
-    if (!focusNext.current) return
-    tree.current?.querySelector<HTMLElement>(`[data-row="${focusNext.current}"]`)?.focus()
-    focusNext.current = ''
-  })
 
   const items = plan?.items ?? []
   const dropped = items.filter((i) => i.status === 'dropped').length
@@ -58,7 +40,7 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
   }
 
   function stopAdding() {
-    focusNext.current = adding?.parent ?? ''
+    focusNext(adding?.parent ?? '')
     setAdding(null)
   }
 
@@ -69,8 +51,8 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
     moving.current = true
     try {
       await moveItem(item.id, { before: step < 0 ? all[at - 1].id : (all[at + 2]?.id ?? '') })
-      focusNext.current = item.id
-      await load()
+      if (await load()) setProblem('')
+      focusNext(item.id)
     } catch (error) {
       setProblem(messageOf(error))
     } finally {
@@ -82,7 +64,7 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
     const row = event.target as HTMLElement
     const item = items.find((i) => i.id === row.dataset.row)
     if (!item || event.ctrlKey || event.metaKey) return
-    const rows = [...tree.current!.querySelectorAll<HTMLElement>('[data-row]')]
+    const rows = [...area.current!.querySelectorAll<HTMLElement>('[data-row]')]
     const focus = (id: string) => rows.find((r) => r.dataset.row === id)?.focus()
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
 
@@ -163,40 +145,27 @@ export function PlanPage({ projectKey }: { projectKey: string }) {
   return (
     <>
       <main>
-        <nav className="crumbs" aria-label="You are here"><Link to="/">All projects</Link> / <span>{projectKey}</span></nav>
-        {problem && (
-          <div className="warning" role="alert">
-            <span>{problem}</span>
-            <button onClick={load}>Try again</button>
-          </div>
-        )}
+        <ProjectHead projectKey={projectKey} project={plan?.project} page="plan">
+          {dropped > 0 && (
+            <label className="check">
+              <input type="checkbox" checked={showDropped} onChange={(event) => setShowDropped(event.target.checked)} />
+              Show {dropped} dropped
+            </label>
+          )}
+        </ProjectHead>
+        {problem && <Warning text={problem} action="Try again" onAction={() => { setProblem(''); load() }} />}
         {!plan && !problem && <p>Loading the plan…</p>}
 
         {plan && (
-          <>
-            <div className="row plan-head">
-              <div>
-                <h1><PixelText text={`${plan.project.key} plan`} size={4} /></h1>
-                <p>{plan.project.name}</p>
-              </div>
-              {dropped > 0 && (
-                <label className="check">
-                  <input type="checkbox" checked={showDropped} onChange={(event) => setShowDropped(event.target.checked)} />
-                  Show {dropped} dropped
-                </label>
-              )}
-            </div>
-
-            <div className="panel plan" ref={tree} onKeyDown={onKeyDown}>
-              {items.length === 0 && (
-                <p className="plan-start">Start with an epic: the big goal. Inside it go stories, then features, then tasks.</p>
-              )}
-              {branch('')}
-              {adding?.parent === '' || items.length === 0 ? quickAdd({ parent: '', type: 'epic' }) : (
-                <button className="add-button" onClick={() => startAdding('', 'epic')}>+ Add epic</button>
-              )}
-            </div>
-          </>
+          <div className="panel plan" ref={area} onKeyDown={onKeyDown}>
+            {items.length === 0 && (
+              <p className="plan-start">Start with an epic: the big goal. Inside it go stories, then features, then tasks.</p>
+            )}
+            {branch('')}
+            {adding?.parent === '' || items.length === 0 ? quickAdd({ parent: '', type: 'epic' }) : (
+              <button className="add-button" onClick={() => startAdding('', 'epic')}>+ Add epic</button>
+            )}
+          </div>
         )}
       </main>
 

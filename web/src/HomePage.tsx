@@ -89,7 +89,7 @@ export function HomePage() {
                     <PixelText text={p.key} size={4} />
                     <span className="hint">{ago(p.lastActivity)}</span>
                   </div>
-                  <h3><Link to={`/p/${p.key}/plan`}>{p.name}</Link></h3>
+                  <h3><Link to={`/p/${p.key}`}>{p.name}</Link></h3>
                   {p.description && <p>{p.description}</p>}
                   <p className="hint">{p.targetDate ? `Target ${longDate(p.targetDate)}` : 'No target date'}</p>
                   <div className="buttons">
