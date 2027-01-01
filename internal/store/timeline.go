@@ -15,7 +15,7 @@ type Entry struct {
 // Change is one line of an item's history.
 type Change struct {
 	Actor   string `json:"actor"`
-	Subject string `json:"subject"` // item or criterion
+	Subject string `json:"subject"` // item, criterion or effort
 	Action  string `json:"action"`  // created, changed or removed
 	Field   string `json:"field"`
 	Before  string `json:"before"`

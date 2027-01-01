@@ -143,6 +143,14 @@ func TestItems(t *testing.T) {
 		{"edit a missing decision", "PUT", "/api/projects/LOOM/decisions/9", `{"title":"x","why":"x"}`, http.StatusNotFound, "decision does not exist"},
 		{"decisions", "GET", "/api/projects/LOOM/decisions", "", http.StatusOK, `"replacedBy":2`},
 		{"timeline", "GET", "/api/items/LOOM-2/timeline", "", http.StatusOK, `"comment":{"id":1,"author":"agent","body":"hello again"`},
+		{"feature", "POST", "/api/projects/LOOM/items", `{"type":"feature","parent":"LOOM-2","title":"four"}`, http.StatusCreated, `"id":"LOOM-4"`},
+		{"task", "POST", "/api/projects/LOOM/items", `{"type":"task","parent":"LOOM-4","title":"five"}`, http.StatusCreated, `"id":"LOOM-5"`},
+		{"log effort", "POST", "/api/items/LOOM-5/effort", `{"time":"1h 30m"}`, http.StatusCreated, `"myMinutes":90`},
+		{"effort that is no time", "POST", "/api/items/LOOM-5/effort", `{"time":"soon"}`, http.StatusUnprocessableEntity, `"field":"time"`},
+		{"correct effort", "PUT", "/api/items/LOOM-5/effort/1", `{"time":"20","who":"agent"}`, http.StatusOK, `"myMinutes":0,"agentMinutes":20`},
+		{"effort in the project", "GET", "/api/projects", "", http.StatusOK, `"agentMinutes":20`},
+		{"remove effort", "DELETE", "/api/items/LOOM-5/effort/1", "", http.StatusOK, `"effort":[]`},
+		{"remove it again", "DELETE", "/api/items/LOOM-5/effort/1", "", http.StatusNotFound, "no longer there"},
 		{"missing timeline", "GET", "/api/items/LOOM-99/timeline", "", http.StatusNotFound, "item does not exist"},
 	}
 	for _, step := range steps {

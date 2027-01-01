@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { archiveProject, listProjects, messageOf, restoreProject, type Project } from './api'
 import { ago, longDate } from './dates'
+import { spent } from './effort'
 import { PixelText, Score } from './pixels'
 import { ProjectDialog } from './ProjectDialog'
 import { Link } from './router'
@@ -93,6 +94,7 @@ export function HomePage() {
                   <h3><Link to={`/p/${p.key}`}>{p.name}</Link></h3>
                   {p.description && <p>{p.description}</p>}
                   <p className="hint">{p.targetDate ? `Target ${longDate(p.targetDate)}` : 'No target date'}</p>
+                  {spent(p) && <p className="hint">Time spent: {spent(p)}</p>}
                   <div className="buttons">
                     <button className="quiet-button" onClick={() => setDialog(p)} aria-label={`Edit ${p.name}`}>Edit</button>
                     <button className="quiet-button" onClick={() => change(archiveProject(p.key))} aria-label={`Archive ${p.name}`}>Archive</button>

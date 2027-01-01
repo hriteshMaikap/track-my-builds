@@ -43,7 +43,7 @@
 |---|---|---|---|
 | F4 Comments and decisions | F2 | in_progress | 3 / 4 |
 | F5 Blockers | F3 | in_progress | 2 / 3 |
-| F6 Effort | F3 | backlog | 0 / 4 |
+| F6 Effort | F3 | in_progress | 3 / 4 |
 | F7 Commits | F2 | backlog | 0 / 5 |
 
 ---
@@ -135,16 +135,34 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F6-T1 | API to log and correct effort | Tested, including odd input such as `90` or `1.5h` | S | | backlog | |
-| F6-T2 | Quick entry on the item, card and when finishing | Scenario B works from start to finish | S | | backlog | |
-| F6-T3 | Totals for everything above a task | Totals match a count by hand on the sample project | S | | backlog | |
+| F6-T1 | API to log and correct effort | Tested, including odd input such as `90` or `1.5h` | S | | done | |
+| F6-T2 | Quick entry on the item, card and when finishing | Scenario B works from start to finish | S | | done | |
+| F6-T3 | Totals for everything above a task | Totals match a count by hand on the sample project | S | | done | |
 | F6-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** reading text into values, table-driven tests.
 
-**Decisions:** none
+**Decisions**
+
+**D20 · 2027-01-01 · A number alone is minutes, and one entry is a day at most** (F6-T1)
+- *Why:* `90` is quick to type and can hardly mean hours. Anything over 24 hours is a typing mistake. Proposed by Claude.
+- *Result:* `1.5` alone is refused, because it isn't clear. A day that hasn't come yet is refused too.
+
+**D21 · 2027-01-01 · Time on dropped work still counts** (F6-T3)
+- *Why:* it was really spent, and leaving it out would hide what changing my mind costs. Proposed by Claude.
+- *Would change it:* wanting to compare only finished work, which the dashboards could then show apart.
+
+**D22 · 2027-01-01 · A time entry can be removed** (F6-T1)
+- *Why:* an entry on the wrong task can't be corrected to zero. Proposed by Claude.
+- *Result:* it is the one part of the record that can be removed, apart from criteria. What it said stays in the history.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F6-T1 · Claude · Reads `45m`, `1h 30m`, `1h30`, `90`, `1.5h` and words such as `2 hours`. Tested with 17 good and 18 odd inputs. No database change was needed.
+- 2027-01-01 · F6-T2 · Claude · Scenario B works with the keyboard alone: finish a task, type `45m`, press Enter. It only asks if nothing is logged yet. E logs time at any moment, on the board and the item page. Checked in the browser at 1280 wide, and the item page at 400 wide too.
+- 2027-01-01 · F6-T3 · Claude · Totals show on the item page, on feature and story cards, at the top of a project and on the homepage. On the sample project, 28 entries gave the same totals as a separate count on all 37 items and the project.
+- 2027-01-01 · F6-T1 to F6-T3 · Hritesh · Accepted.
 
 ---
 

@@ -5,6 +5,7 @@ import {
 } from './api'
 import { BlockedTag, canBeBlocked, OpenBlockers, RaiseDialog, ResolveDialog } from './blockers'
 import { DropDialog } from './DropDialog'
+import { EffortDialog, EffortPanel, hasNoEffort, type Logging } from './effort'
 import { INSIDE, Lamp, QuickAdd, STATUS_NAMES } from './items'
 import { PixelText } from './pixels'
 import { lastView, Warning } from './project'
@@ -23,6 +24,7 @@ export function ItemPage({ id }: { id: string }) {
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState<ItemType | null>(null)
   const [dropping, setDropping] = useState(false)
+  const [logging, setLogging] = useState<Logging | null>(null)
   const [blocking, setBlocking] = useState<Blocker | 'new' | null>(null) // being resolved or raised
 
   /** Shows the item an action returns, or why it was refused. */
@@ -37,6 +39,11 @@ export function ItemPage({ id }: { id: string }) {
     }
   }
   const change = (fields: ItemChange) => show(changeItem(id, fields))
+  const isWork = item?.type === 'task' || item?.type === 'bug' // the levels with nothing inside
+
+  async function changeStatus(status: Status) {
+    if ((await change({ status })) && status === 'done' && hasNoEffort(item!)) setLogging({ finished: true })
+  }
 
   useEffect(() => {
     show(getItem(id))
@@ -48,11 +55,16 @@ export function ItemPage({ id }: { id: string }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const typing = (event.target as HTMLElement).closest('input:not([type=checkbox]), textarea, select, dialog')
-      if (event.key === 'Escape' && !typing && !event.defaultPrevented) go(lastView(projectKey))
+      if (typing || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key === 'Escape') go(lastView(projectKey))
+      if (event.key.toLowerCase() === 'e' && isWork) {
+        event.preventDefault()
+        setLogging({})
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [projectKey])
+  }, [projectKey, isWork])
 
   async function saveText(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -67,8 +79,6 @@ export function ItemPage({ id }: { id: string }) {
     setItem((now) => now && { ...now, children: [...now.children, added] })
     return added
   }
-
-  const isWork = item?.type === 'task' || item?.type === 'bug' // the levels with nothing inside
 
   return (
     <>
@@ -136,6 +146,8 @@ export function ItemPage({ id }: { id: string }) {
                 </section>
               )}
 
+              <EffortPanel item={item} show={show} onLog={() => setLogging({})} onEdit={(entry) => setLogging({ entry })} />
+
               <Timeline item={item} />
             </div>
 
@@ -149,7 +161,7 @@ export function ItemPage({ id }: { id: string }) {
               ) : (
                 <label>
                   Status
-                  <select className="field" value={item.status} onChange={(event) => change({ status: event.target.value as Status })}>
+                  <select className="field" value={item.status} onChange={(event) => changeStatus(event.target.value as Status)}>
                     {Object.entries(STATUS_NAMES).filter(([value]) => value !== 'dropped').map(([value, name]) => <option key={value} value={value}>{name}</option>)}
                   </select>
                 </label>
@@ -184,7 +196,11 @@ export function ItemPage({ id }: { id: string }) {
         )}
       </main>
 
-      <footer><kbd>Esc</kbd> Back to the project</footer>
+      <footer><kbd>Esc</kbd> Back to the project {isWork && <><kbd>E</kbd> Log time</>}</footer>
+
+      {logging && item && (
+        <EffortDialog {...logging} item={item} onSaved={(now) => { setItem(now); setProblem(''); setLogging(null) }} onClose={() => setLogging(null)} />
+      )}
 
       {blocking && item && (() => {
         const close = () => setBlocking(null)

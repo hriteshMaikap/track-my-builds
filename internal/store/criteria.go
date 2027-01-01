@@ -17,7 +17,7 @@ var ErrCriterionNotFound = NotFoundError("That criterion is no longer there. Rel
 
 // AddCriterion adds a criterion to an epic, story or feature.
 func (s *Store) AddCriterion(itemID, text string) (ItemDetail, error) {
-	return s.changeCriteria(itemID, func(tx *sql.Tx, item Item) error {
+	return s.changeOn(itemID, func(tx *sql.Tx, item Item) error {
 		_, err := addCriterion(tx, item, text)
 		return err
 	})
@@ -48,7 +48,7 @@ func addCriterion(tx *sql.Tx, item Item, text string) (Criterion, error) {
 
 // TickCriterion marks a criterion as met, or not met.
 func (s *Store) TickCriterion(itemID string, criterion int64, met bool) (ItemDetail, error) {
-	return s.changeCriteria(itemID, func(tx *sql.Tx, item Item) error {
+	return s.changeOn(itemID, func(tx *sql.Tx, item Item) error {
 		c, err := findCriterion(tx, item, criterion)
 		if err != nil {
 			return err
@@ -76,7 +76,7 @@ func tickCriterion(tx *sql.Tx, item Item, c Criterion, met bool) error {
 
 // RemoveCriterion removes a criterion. Its text stays in the history.
 func (s *Store) RemoveCriterion(itemID string, criterion int64) (ItemDetail, error) {
-	return s.changeCriteria(itemID, func(tx *sql.Tx, item Item) error {
+	return s.changeOn(itemID, func(tx *sql.Tx, item Item) error {
 		c, err := findCriterion(tx, item, criterion)
 		if err != nil {
 			return err
@@ -88,8 +88,9 @@ func (s *Store) RemoveCriterion(itemID string, criterion int64) (ItemDetail, err
 	})
 }
 
-// changeCriteria runs work on an item in a transaction and returns the result.
-func (s *Store) changeCriteria(itemID string, work func(tx *sql.Tx, item Item) error) (ItemDetail, error) {
+// changeOn runs work on an item in a transaction and returns the item as it
+// is afterwards.
+func (s *Store) changeOn(itemID string, work func(tx *sql.Tx, item Item) error) (ItemDetail, error) {
 	err := inTransaction(s.db, func(tx *sql.Tx) error {
 		item, err := findItem(tx, itemID)
 		if err != nil {

@@ -47,6 +47,29 @@ func (a api) resolveBlocker(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, item, err)
 }
 
+func (a api) logEffort(w http.ResponseWriter, r *http.Request) {
+	var sent store.EffortText
+	if !readJSON(w, r, &sent) {
+		return
+	}
+	item, err := a.store.LogEffort(r.PathValue("id"), sent)
+	reply(w, http.StatusCreated, item, err)
+}
+
+func (a api) correctEffort(w http.ResponseWriter, r *http.Request) {
+	var sent store.EffortText
+	if !readJSON(w, r, &sent) {
+		return
+	}
+	item, err := a.store.CorrectEffort(r.PathValue("id"), pathNumber(r, "effort"), sent)
+	reply(w, http.StatusOK, item, err)
+}
+
+func (a api) removeEffort(w http.ResponseWriter, r *http.Request) {
+	item, err := a.store.RemoveEffort(r.PathValue("id"), pathNumber(r, "effort"))
+	reply(w, http.StatusOK, item, err)
+}
+
 func (a api) listDecisions(w http.ResponseWriter, r *http.Request) {
 	decisions, err := a.store.Decisions(r.PathValue("key"))
 	reply(w, http.StatusOK, decisions, err)

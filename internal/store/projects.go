@@ -19,6 +19,8 @@ type Project struct {
 	TargetDate   string `json:"targetDate"`
 	Archived     bool   `json:"archived"`
 	LastActivity string `json:"lastActivity"`
+	MyMinutes    int    `json:"myMinutes"` // time spent on everything in it
+	AgentMinutes int    `json:"agentMinutes"`
 }
 
 // NotFoundError says what was asked for but isn't there, in words for the screen.
@@ -44,7 +46,9 @@ const selectProject = `
 	SELECT p.key, p.name, p.description,
 	       coalesce(p.repo_path, ''), coalesce(p.target_date, ''),
 	       p.archived_at IS NOT NULL,
-	       coalesce((SELECT max(e.at) FROM events e WHERE e.project_id = p.id), p.created_at) AS last_activity
+	       coalesce((SELECT max(e.at) FROM events e WHERE e.project_id = p.id), p.created_at) AS last_activity,
+	       (SELECT coalesce(sum(x.minutes), 0) FROM effort x JOIN items i ON i.id = x.item_id WHERE i.project_id = p.id AND x.who = 'me'),
+	       (SELECT coalesce(sum(x.minutes), 0) FROM effort x JOIN items i ON i.id = x.item_id WHERE i.project_id = p.id AND x.who = 'agent')
 	FROM projects p`
 
 // Projects lists every project, the most recently active first.
@@ -213,7 +217,7 @@ func findProject(tx *sql.Tx, key string) (int64, Project, error) {
 // method, which both a single row and a list of rows have.
 func scanProject(row interface{ Scan(...any) error }) (Project, error) {
 	var p Project
-	err := row.Scan(&p.Key, &p.Name, &p.Description, &p.RepoPath, &p.TargetDate, &p.Archived, &p.LastActivity)
+	err := row.Scan(&p.Key, &p.Name, &p.Description, &p.RepoPath, &p.TargetDate, &p.Archived, &p.LastActivity, &p.MyMinutes, &p.AgentMinutes)
 	return p, err
 }
 

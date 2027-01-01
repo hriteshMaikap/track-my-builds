@@ -1,7 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { changeItem, getItem, messageOf, type Item, type ItemDetail, type Status } from './api'
 import { BlockedTag, blockedInside, canBeBlocked, RaiseDialog, ResolveDialog } from './blockers'
+import { CardMenu } from './CardMenu'
 import { DropDialog } from './DropDialog'
+import { EffortDialog, hasNoEffort, spent, takesEffort } from './effort'
 import { STATUS_NAMES } from './items'
 import { ProjectHead, useFocusNext, usePlan, Warning } from './project'
 import { Link, setQuery, useQuery } from './router'
@@ -24,6 +26,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
   const [dropping, setDropping] = useState<Item | null>(null)
   const [blocking, setBlocking] = useState<Item | null>(null)
   const [resolving, setResolving] = useState<ItemDetail | null>(null)
+  const [logging, setLogging] = useState<{ item: Item; finished?: boolean } | null>(null)
   const [suggested, setSuggested] = useState('') // the ID of an item that looks finished
   const [news, setNews] = useState('') // read out by screen readers
   const queue = useRef<Promise<unknown>>(Promise.resolve())
@@ -67,10 +70,11 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
 
     queue.current = queue.current.then(async () => {
       try {
-        await changeItem(item.id, { status: to })
+        const moved = await changeItem(item.id, { status: to })
         setNews(`${item.id} moved to ${STATUS_NAMES[to]}`)
         if (to === 'dropped') await load() // what was inside it is dropped too
         suggestParent(item, after)
+        if (to === 'done' && hasNoEffort(moved)) setLogging({ item: moved, finished: true })
       } catch (error) {
         setProblem(messageOf(error))
         await load()
@@ -111,6 +115,11 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
     const item = find(card.dataset.row ?? '')
     if (!item || event.ctrlKey || event.metaKey || event.altKey) return
     const key = event.key.toLowerCase()
+    if (key === 'e' && takesEffort(item)) {
+      event.preventDefault()
+      setLogging({ item })
+      return
+    }
     if ((key === 'b' && canBeBlocked(item)) || (key === 'r' && item.blocked)) {
       event.preventDefault()
       if (key === 'b') setBlocking(item)
@@ -152,7 +161,11 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
         onDragEnd={() => setOver(null)}
       >
         <Link to={`/i/${item.id}`} data-row={item.id} draggable={false}>{item.title}</Link>
-        <p className="hint">{facts.join(', ')}</p>
+        <div className="row card-facts">
+          <p className="hint">{facts.join(', ')}</p>
+          <CardMenu item={item} onMove={(to) => move(item, to)} onLog={() => setLogging({ item })} onBlock={() => setBlocking(item)} onResolve={() => resolve(item)} />
+        </div>
+        {!takesEffort(item) && spent(item) && <p className="hint">{spent(item)}</p>}
         {(item.blocked > 0 || hidden > 0 || item.type === 'bug' || item.priority === 'urgent' || item.priority === 'high') && (
           <p>
             {item.blocked > 0 && <BlockedTag />}
@@ -160,15 +173,6 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
             {item.type === 'bug' && <span className="tag">{item.severity} bug</span>}
             {(item.priority === 'urgent' || item.priority === 'high') && <span className="tag loud">{item.priority}</span>}
           </p>
-        )}
-        <select className="field card-menu" value={item.status} aria-label={`Move ${item.title} to`} onChange={(event) => move(item, event.target.value as Status)}>
-          {Object.entries(STATUS_NAMES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select>
-        {canBeBlocked(item) && (
-          <div className="card-menu buttons">
-            {item.blocked > 0 && <button className="add-button" onClick={() => resolve(item)} aria-label={`Resolve a blocker on ${item.title}`}>Resolve</button>}
-            <button className="add-button" onClick={() => setBlocking(item)} aria-label={`Block ${item.title}`}>{item.blocked ? 'Block again' : 'Block'}</button>
-          </div>
         )}
       </li>
     )
@@ -261,9 +265,21 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
       </main>
 
       <footer>
-        <kbd>← ↑ ↓ →</kbd> Choose a card <kbd>[ ]</kbd> Move it left, right <kbd>B</kbd> Block it <kbd>R</kbd> Resolve <kbd>Enter</kbd> Open it
+        <kbd>← ↑ ↓ →</kbd> Choose a card <kbd>[ ]</kbd> Move it left, right <kbd>E</kbd> Log time <kbd>B</kbd> Block it <kbd>R</kbd> Resolve <kbd>Enter</kbd> Open it
       </footer>
 
+      {logging && (
+        <EffortDialog
+          {...logging}
+          onClose={() => setLogging(null)}
+          onSaved={async (item) => {
+            setLogging(null)
+            setNews(`Time logged on ${item.id}`)
+            await load() // the totals above it change too
+            focusNext(item.id)
+          }}
+        />
+      )}
       {blocking && <RaiseDialog item={blocking} all={items} onSaved={blockersChanged} onClose={() => setBlocking(null)} />}
       {resolving?.blocked ? (
         <ResolveDialog item={resolving} blocker={resolving.blockers.find((b) => !b.resolvedAt)!} onSaved={blockersChanged} onClose={() => setResolving(null)} />

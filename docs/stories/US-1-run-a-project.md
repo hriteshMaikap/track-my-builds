@@ -209,3 +209,5 @@
 - 2027-01-01 · F3-T2 · Claude · Cards move by dragging, from a menu, or with [ and ]. Scenario C works: a feature dragged to Done too early goes back, and the board says what is left. Dropping asks first. Checked in the browser at 1280 wide. Cards can't be reordered here: the plan sets the order, and priority comes first.
 - 2027-01-01 · F3-T3 · Claude · Tasks, features or stories, filtered by story or feature. The choice is kept in the address, so it survives a refresh and can be bookmarked. Bugs appear with the tasks.
 - 2027-01-01 · F3-T1 to F3-T3 · Hritesh · Accepted.
+- 2027-01-01 · F3-T2 · Hritesh · Pointing at a card made it grow and the board jitter.
+- 2027-01-01 · F3-T2 · Claude · Fixed. Each card has a ⋯ button that opens its actions on top of the board, so cards never change size. Measured in the browser: nothing moves on hover, focus or with the menu open.

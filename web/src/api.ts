@@ -9,6 +9,9 @@ export type Project = {
   targetDate: string
   archived: boolean
   lastActivity: string
+  /** Time spent on everything in it. */
+  myMinutes: number
+  agentMinutes: number
 }
 
 export type ProjectInput = Pick<Project, 'key' | 'name' | 'description' | 'repoPath' | 'targetDate'>
@@ -69,8 +72,11 @@ export type Item = {
   criteriaTotal: number
   /** How many blockers are open. */
   blocked: number
+  /** Time spent on it and everything below it. */
+  myMinutes: number
+  agentMinutes: number
 }
-export type ItemDetail = Item & { criteria: { id: number; text: string; met: boolean }[]; blockers: Blocker[]; path: Item[]; children: Item[] }
+export type ItemDetail = Item & { criteria: { id: number; text: string; met: boolean }[]; blockers: Blocker[]; effort: Effort[]; path: Item[]; children: Item[] }
 export type Plan = { project: Project; items: Item[] }
 
 /** Only the fields that are sent change. */
@@ -87,7 +93,10 @@ export const tickCriterion = (id: string, criterion: number, met: boolean) => as
 export const removeCriterion = (id: string, criterion: number) => ask<ItemDetail>('DELETE', `/api/items/${id}/criteria/${criterion}`)
 export const listTags = () => ask<string[]>('GET', '/api/tags')
 
-// The record. Must match comments.go, decisions.go, blockers.go and timeline.go in internal/store.
+// The record. Must match comments.go, decisions.go, blockers.go, effort.go and timeline.go in internal/store.
+export type Effort = { id: number; who: string; minutes: number; workedOn: string; note: string }
+/** As typed: the time is text such as "1h 30m". */
+export type EffortText = { who: string; time: string; workedOn: string; note: string }
 export type Blocker = {
   id: number
   kind: string
@@ -126,6 +135,9 @@ export const addComment = (id: string, author: string, body: string) => ask<Comm
 export const editComment = (comment: number, body: string) => ask<Comment>('PATCH', `/api/comments/${comment}`, { body })
 export const addBlocker = (id: string, kind: string, reason: string, causedBy: string) => ask<ItemDetail>('POST', `/api/items/${id}/blockers`, { kind, reason, causedBy })
 export const resolveBlocker = (id: string, blocker: number, resolution: string) => ask<ItemDetail>('POST', `/api/items/${id}/blockers/${blocker}/resolve`, { resolution })
+export const logEffort = (id: string, effort: EffortText) => ask<ItemDetail>('POST', `/api/items/${id}/effort`, effort)
+export const correctEffort = (id: string, entry: number, effort: EffortText) => ask<ItemDetail>('PUT', `/api/items/${id}/effort/${entry}`, effort)
+export const removeEffort = (id: string, entry: number) => ask<ItemDetail>('DELETE', `/api/items/${id}/effort/${entry}`)
 export const listDecisions = (key: string) => ask<Decision[]>('GET', `/api/projects/${key}/decisions`)
 export const addDecision = (key: string, decision: DecisionText & { item: string; replaces: number }) => ask<Decision>('POST', `/api/projects/${key}/decisions`, decision)
 export const editDecision = (key: string, number: number, decision: DecisionText) => ask<Decision>('PUT', `/api/projects/${key}/decisions/${number}`, decision)

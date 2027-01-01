@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { getPlan, messageOf, type Plan, type Project } from './api'
+import { spent } from './effort'
 import { PixelText } from './pixels'
 import { Link } from './router'
 
@@ -50,7 +51,7 @@ export function ProjectHead({ projectKey, project, page, children }: HeadProps) 
     <>
       <nav className="crumbs" aria-label="You are here"><Link to="/">All projects</Link> / <span>{projectKey}</span></nav>
       <h1><PixelText text={projectKey} size={4} /></h1>
-      <p className="project-name">{project?.name}</p>
+      <p className="project-name">{project?.name}{project && spent(project) && <span className="hint">, time spent: {spent(project)}</span>}</p>
       <div className="row project-bar">
         <nav className="tabs" aria-label="Project pages">
           {(Object.keys(PAGES) as Page[]).map((name) => (

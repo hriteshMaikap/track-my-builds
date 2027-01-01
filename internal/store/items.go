@@ -27,6 +27,9 @@ type Item struct {
 	CriteriaMet   int      `json:"criteriaMet"`
 	CriteriaTotal int      `json:"criteriaTotal"`
 	Blocked       int      `json:"blocked"` // how many blockers are open
+	// Time spent on it and on everything below it, dropped work included.
+	MyMinutes    int `json:"myMinutes"`
+	AgentMinutes int `json:"agentMinutes"`
 
 	// Row numbers, for use inside this package only.
 	row, projectRow int64
@@ -38,6 +41,7 @@ type ItemDetail struct {
 	Item
 	Criteria []Criterion `json:"criteria"`
 	Blockers []Blocker   `json:"blockers"` // open and resolved, the oldest first
+	Effort   []Effort    `json:"effort"`   // logged on this item itself, the latest day first
 	Path     []Item      `json:"path"`     // the items above it, from the epic down
 	Children []Item      `json:"children"`
 }
@@ -99,7 +103,9 @@ const selectItem = `
 	                 FROM item_tags x JOIN tags t ON t.id = x.tag_id WHERE x.item_id = i.id), ''),
 	       (SELECT count(met_at) FROM criteria c WHERE c.item_id = i.id),
 	       (SELECT count(*) FROM criteria c WHERE c.item_id = i.id),
-	       (SELECT count(*) FROM blockers b WHERE b.item_id = i.id AND b.resolved_at IS NULL)
+	       (SELECT count(*) FROM blockers b WHERE b.item_id = i.id AND b.resolved_at IS NULL),
+	       ` + minutesBelow + `'me'),
+	       ` + minutesBelow + `'agent')
 	FROM items i
 	JOIN projects p ON p.id = i.project_id
 	LEFT JOIN items above ON above.id = i.parent_id`
@@ -125,6 +131,9 @@ func (s *Store) Item(id string) (ItemDetail, error) {
 		return ItemDetail{}, err
 	}
 	if detail.Blockers, err = listBlockers(s.db, item.row); err != nil {
+		return ItemDetail{}, err
+	}
+	if detail.Effort, err = listEffort(s.db, item.row); err != nil {
 		return ItemDetail{}, err
 	}
 	if detail.Children, err = listItems(s.db, "WHERE i.parent_id = ? ORDER BY i.position, i.id", item.row); err != nil {
@@ -497,7 +506,7 @@ func scanItem(row interface{ Scan(...any) error }) (Item, error) {
 	var tags string
 	err := row.Scan(&i.row, &i.projectRow, &i.parentRow, &i.ID, &i.Project, &i.Type, &i.Parent,
 		&i.Title, &i.Description, &i.DoneWhen, &i.Status, &i.Priority, &i.Size, &i.Severity,
-		&tags, &i.CriteriaMet, &i.CriteriaTotal, &i.Blocked)
+		&tags, &i.CriteriaMet, &i.CriteriaTotal, &i.Blocked, &i.MyMinutes, &i.AgentMinutes)
 	i.Tags = []string{}
 	if tags != "" {
 		i.Tags = strings.Split(tags, ",")

@@ -158,6 +158,11 @@ function describe({ actor, subject, action, field, before, after, about }: Chang
     if (action === 'removed') return `Criterion removed: ${before}${by}`
     return `${after === 'yes' ? 'Criterion met' : 'Criterion not met any more'}: ${about}${by}`
   }
+  if (subject === 'effort') {
+    if (action === 'created') return `Time logged: ${after}`
+    if (action === 'removed') return `Time removed: ${before}`
+    return `Time corrected: ${before} → ${after}`
+  }
   if (action === 'created') return `Created${by}`
   if (field === 'parent') return `Moved from ${before} to ${after}${by}`
   if (field === 'position') return `Moved from place ${before} to ${after}${by}`
