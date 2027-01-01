@@ -27,7 +27,7 @@ func newServer(t *testing.T, built bool) http.Handler {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { data.Close() })
-	return New(webDir, data)
+	return New(os.DirFS(webDir), data)
 }
 
 // send asks the server directly, without opening a real port.

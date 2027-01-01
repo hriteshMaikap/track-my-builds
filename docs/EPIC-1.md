@@ -67,6 +67,21 @@ Hritesh runs this by hand, using this project's own plan as the data. The MVP pa
 | 10 | Restart, then restore a backup | Nothing is lost | |
 | 11 | Use it for one week of real work | I would rather keep it than go back to these documents | |
 
+### Rehearsal
+
+Claude went through the test on 2027-01-01 with a throwaway copy, to find failures early. It entered this whole plan: 3 stories, 11 features, 49 tasks and 51 criteria. **It doesn't count as the test.** No failures were found.
+
+| # | Rehearsed | Left for Hritesh |
+|---|---|---|
+| 1–4 | They work. The totals changed on the feature, the story and both dashboards | Whether entering the plan is a chore, and whether logging takes under 10 seconds |
+| 5 | The decision is found without knowing its item | Finding it a day later |
+| 6 | It works, and both times are recorded | |
+| 7 | A commit with an ID was linked, and the pushed commits of this project have links to GitHub | |
+| 8 | Features, tasks left and time match a count | Counting by hand |
+| 9 | Only the first day, which has no chart yet | Reading the chart, from the second day |
+| 10 | The plan, decisions, history and numbers were the same after a restart, and after a restore | |
+| 11 | | A week of real work |
+
 ## After the MVP
 
 1. **MCP connection**, so a coding agent can read and update the plan. It starts only after the acceptance test passes.

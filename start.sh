@@ -30,5 +30,6 @@ fi
 
 echo "Starting track-my-builds. The first start can take a minute or two..."
 # Not "go run": that starts a second process, which can keep running after this one stops.
-go build -o bin/tmb.exe .
+# The tag packs the screens into it, so bin/tmb.exe also runs on its own.
+go build -tags screens -o bin/tmb.exe .
 exec bin/tmb.exe "$@"

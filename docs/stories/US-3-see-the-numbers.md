@@ -74,7 +74,7 @@ The figures are examples.
 | F8 Main dashboard | F5, F6, F7 | in_progress | 3 / 4 |
 | F9 Project dashboard | F8 | in_progress | 3 / 4 |
 | F10 Burndown | F9 | in_progress | 3 / 4 |
-| F11 Pass the acceptance test | all | backlog | 0 / 4 |
+| F11 Pass the acceptance test | all | in_progress | 2 / 4 |
 
 ---
 
@@ -227,13 +227,29 @@ The figures are examples.
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F11-T1 | Build the screens into the Go program | It runs from a folder outside the project | S | | backlog | |
-| F11-T2 | Back up and restore | A restored copy matches the original | S | | backlog | |
-| F11-T3 | Run the acceptance test | Results written in the epic, with each failure logged as a bug | M | | backlog | |
+| F11-T1 | Build the screens into the Go program | It runs from a folder outside the project | S | | done | |
+| F11-T2 | Back up and restore | A restored copy matches the original | S | | done | |
+| F11-T3 | Run the acceptance test | Results written in the epic, with each failure logged as a bug | M | | in_progress | |
 | F11-T4 | Fix the failures and test again | Every line passes | M | | backlog | |
 
 **Go to learn:** building one program that contains its own files.
 
-**Decisions:** none
+**Decisions**
+
+**D38 · 2027-01-01 · The screens are packed in by `start.sh`, and only there** (F11-T1)
+- *Why:* packing them always would stop the Go tests from running until the screens have been built. Proposed by Claude.
+- *Result:* `bin/tmb.exe` is one file of about 18 MB that runs from any folder. After changing a screen, the program has to be started again.
+
+**D39 · 2027-01-01 · Backing up and restoring are commands, and a restore first saves what is there** (F11-T2)
+- *Why:* restoring has to happen while the program is stopped, so a button can't do it. Saving first means that a restore by mistake can be undone. Proposed by Claude.
+- *Result:* backups are kept in `~/.track-my-builds/backups/`. None is made or deleted automatically.
+- *Would change it:* forgetting to make them. A backup at the first start of each day is a small step from here.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F11-T1 · Claude · Ran from a folder with spaces in its name, with Go and Node.js out of reach. Starting it a second time opens the one that is already running.
+- 2027-01-01 · F11-T2 · Claude · The test compares every row of every table. A backup made while the program runs includes the newest changes. A restore refuses a damaged file, another kind of file, a backup from a newer version, and a program that is still running.
+- 2027-01-01 · F11-T3 · Claude · Rehearsed on a throwaway copy with this project's own plan: [the results](../EPIC-1.md#rehearsal). The test itself is Hritesh's.
+- 2027-01-01 · F11-T1 and F11-T2 · Hritesh · Accepted.
+

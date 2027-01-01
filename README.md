@@ -22,7 +22,29 @@ It installs packages the first time, rebuilds the screens if they changed, start
 
 Your data is in `.track-my-builds/tmb.db` in your home folder, outside OneDrive.
 
-To try things without touching it, run `./start.sh -sample`. It opens an example project at http://127.0.0.1:7411, kept in its own file, `sample.db`. Delete that file to start the example again.
+## Back up and restore
+
+```bash
+bin/tmb.exe -backup
+```
+
+This saves a complete copy in `.track-my-builds/backups` and prints its name. It also works while the program is running. Don't copy `tmb.db` by hand: the newest changes may still be in a second file.
+
+To put a backup back, stop the program with Ctrl+C and give the name:
+
+```bash
+bin/tmb.exe -restore tmb-2027-01-01-203321.db
+```
+
+What was there before is saved first, so this can be undone. A full path works too, for example on another computer. Add `-sample` to either command for the example project.
+
+## Run it without this folder
+
+`start.sh` builds `bin/tmb.exe`, which has everything in it. Copy it anywhere on a Windows computer and run it. It needs no Go, Node.js or other files. Git is only needed to show commits.
+
+## The example project
+
+To try things without touching your data, run `./start.sh -sample`. It opens an example project at http://127.0.0.1:7411, kept in its own file, `sample.db`. Delete that file to start the example again.
 
 ## While developing
 
@@ -30,4 +52,4 @@ To try things without touching it, run `./start.sh -sample`. It opens an example
 |---|---|
 | Test the Go code | `go test ./...` |
 | See screen changes at once | `./start.sh -open=false`, then `npm --prefix web run dev` in a second terminal |
-| Rebuild the screens | `npm --prefix web run build` |
+| Build and start again after a change | `./start.sh` |

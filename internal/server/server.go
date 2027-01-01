@@ -3,11 +3,11 @@ package server
 
 import (
 	"encoding/json"
+	"io/fs"
 	"log"
+	"mime"
 	"net"
 	"net/http"
-	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -22,8 +22,8 @@ type health struct {
 }
 
 // New connects each address to the function that answers it.
-// webDir is the folder with the built screens.
-func New(webDir string, data *store.Store) http.Handler {
+// web holds the built screens.
+func New(web fs.FS, data *store.Store) http.Handler {
 	a := api{store: data, webPages: &sync.Map{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
@@ -62,7 +62,7 @@ func New(webDir string, data *store.Store) http.Handler {
 	mux.HandleFunc("POST /api/commits/{commit}/items", a.linkCommit)
 	mux.HandleFunc("DELETE /api/commits/{commit}/items/{id}", a.unlinkCommit)
 	mux.HandleFunc("/api/", handleUnknownAPI)
-	mux.Handle("/", screens(webDir))
+	mux.Handle("/", screens(web))
 	return onlyFromHere(mux)
 }
 
@@ -93,16 +93,18 @@ func handleUnknownAPI(w http.ResponseWriter, r *http.Request) {
 
 // screens serves the built React files, or explains how to build them.
 // The pages inside the app are all index.html: React reads the address itself.
-func screens(webDir string) http.Handler {
-	files := http.FileServer(http.Dir(webDir))
+func screens(web fs.FS) http.Handler {
+	// Go asks Windows for the type of a file, and some computers give the wrong
+	// one for scripts. Browsers then refuse to run them.
+	mime.AddExtensionType(".js", "text/javascript")
+	files := http.FileServerFS(web)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		page := filepath.Join(webDir, "index.html")
-		if _, err := os.Stat(page); err != nil {
+		if _, err := fs.Stat(web, "index.html"); err != nil {
 			http.Error(w, "The screens are not built yet. Run: npm --prefix web run build", http.StatusServiceUnavailable)
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/p/") || strings.HasPrefix(r.URL.Path, "/i/") || strings.HasPrefix(r.URL.Path, "/behind/") {
-			http.ServeFile(w, r, page)
+			http.ServeFileFS(w, r, web, "index.html")
 			return
 		}
 		files.ServeHTTP(w, r)
