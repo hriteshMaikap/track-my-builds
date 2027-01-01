@@ -72,7 +72,7 @@ The figures are examples.
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
 | F8 Main dashboard | F5, F6, F7 | in_progress | 3 / 4 |
-| F9 Project dashboard | F8 | backlog | 0 / 4 |
+| F9 Project dashboard | F8 | in_progress | 3 / 4 |
 | F10 Burndown | F9 | backlog | 0 / 4 |
 | F11 Pass the acceptance test | all | backlog | 0 / 4 |
 
@@ -137,16 +137,35 @@ The figures are examples.
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F9-T1 | API for one project's numbers | Tests give the expected values | S | | backlog | |
-| F9-T2 | Build the page around the board | Scenario B works at 1440 and 1280 wide | M | | backlog | |
-| F9-T3 | Effort by story and by size | Too little data says so instead of showing an average | S | | backlog | |
+| F9-T1 | API for one project's numbers | Tests give the expected values | S | | done | |
+| F9-T2 | Build the page around the board | Scenario B works at 1440 and 1280 wide | M | | done | |
+| F9-T3 | Effort by story and by size | Too little data says so instead of showing an average | S | | done | |
 | F9-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** reusing code without over-building it.
 
-**Decisions:** none
+**Decisions**
+
+**D31 · 2027-01-01 · The scoreboard is on the Board and Progress tabs, and the charts are only on Progress** (F9-T2)
+- *Why:* the sketch had charts above the board, which pushed the cards off the screen. Proposed by Claude.
+- *Result:* the burndown (F10) goes on the Progress tab.
+
+**D32 · 2027-01-01 · Each story has a bar for my time and one for the agent's** (F9-T3)
+- *Why:* one bar made of both would add them together, which D28 rules out. All the bars use one scale. Proposed by Claude.
+
+**D33 · 2027-01-01 · The usual time for a size is the middle value, not the average** (F9-T1)
+- *Why:* one task that took ten hours would make every small task look slow. Proposed by Claude.
+
+**D34 · 2027-01-01 · A dropped story stays in the chart if time was spent on it** (F9-T3)
+- *Why:* the stories then always add up to the time on the scoreboard, as D21 says for dropped work. Proposed by Claude.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F9-T1 · Claude · The rules and a second worked example are in [What each number means](../numbers.md). The tests give the values counted by hand. The numbers take about 6 ms.
+- 2027-01-01 · F9-T2 · Claude · Scenario B checked at 1440, 1280 and 400 wide, except for its burndown, which is F10. Moving a card, logging time and resolving a blocker each change the numbers at once.
+- 2027-01-01 · F9-T3 · Claude · With fewer than five finished tasks of a size, it says how many there are instead. The two bar colours were tested for colour blindness, and every bar has its name and time beside it.
+- 2027-01-01 · F9-T1 to F9-T3 · Hritesh · Accepted.
 
 ---
 

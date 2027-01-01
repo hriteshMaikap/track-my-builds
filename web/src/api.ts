@@ -149,12 +149,12 @@ export const linkCommit = (commit: number, item: string) => ask<{ linked: boolea
 export const unlinkCommit = (commit: number, item: string) => ask<{ linked: boolean }>('DELETE', `/api/commits/${commit}/items/${item}`)
 
 // The dashboard. Must match internal/store/dashboard.go.
-export type NumberName = 'features' | 'effort' | 'blocked'
+export type NumberName = 'features' | 'effort' | 'blocked' | 'bugs'
 export type Numbers = { featuresDelivered: number; myMinutes: number; agentMinutes: number; blocked: number }
 /** `numbers` are of the chosen period, and the two feature counts of all time. */
 export type ProjectNumbers = Project & { numbers: Numbers; featuresDone: number; featuresTotal: number }
 export type Dashboard = { since: string; total: Numbers; projects: ProjectNumbers[]; archived: number; next: Item[] }
-/** An item that a number counts. `at` is when it was delivered or blocked. */
+/** An item that a number counts. `at` is when it was delivered, blocked or reported. */
 export type Counted = {
   id: string
   title: string
@@ -171,6 +171,23 @@ type Asked = { period: string; archived: boolean; project?: string }
 const asQuery = ({ period, archived, project = '' }: Asked) => new URLSearchParams({ period, project, archived: archived ? '1' : '' })
 export const getDashboard = (asked: Asked) => ask<Dashboard>('GET', `/api/dashboard?${asQuery(asked)}`)
 export const getCounted = (number: NumberName, asked: Asked) => ask<Counted[]>('GET', `/api/dashboard/${number}?${asQuery(asked)}`)
+
+// One project's dashboard. Must match internal/store/project_numbers.go.
+export type StoryEffort = { id: string; title: string; status: Status; myMinutes: number; agentMinutes: number }
+/** The usual time of `tasks` finished tasks, once there are `needed`. */
+export type SizeEffort = { size: string; tasks: number; needed: number; myMinutes: number; agentMinutes: number }
+export type ProjectDashboard = {
+  featuresDone: number
+  featuresTotal: number
+  myMinutes: number
+  agentMinutes: number
+  commits: number
+  openBugs: number
+  blocked: number
+  stories: StoryEffort[]
+  sizes: SizeEffort[]
+}
+export const getProjectNumbers = (key: string) => ask<ProjectDashboard>('GET', `/api/projects/${key}/numbers`)
 
 export type DecisionText = Omit<Decision, 'number' | 'item' | 'replaces' | 'replacedBy'>
 

@@ -5,7 +5,7 @@ import { CardMenu } from './CardMenu'
 import { DropDialog } from './DropDialog'
 import { EffortDialog, hasNoEffort, spent, takesEffort } from './effort'
 import { STATUS_NAMES } from './items'
-import { ProjectHead, useFocusNext, usePlan, Warning } from './project'
+import { ProjectHead, useFocusNext, useNumbers, usePlan, Warning } from './project'
 import { Link, setQuery, useQuery } from './router'
 
 type Level = 'task' | 'feature' | 'story'
@@ -19,6 +19,7 @@ const finished = (item: Item) => item.status === 'done' || item.status === 'drop
 /** One project's work in a lane for each status. */
 export function BoardPage({ projectKey }: { projectKey: string }) {
   const { plan, setPlan, problem, setProblem, load } = usePlan(projectKey)
+  const { numbers, problem: noNumbers, reload } = useNumbers(projectKey)
   const query = useQuery()
   const { area, focusNext } = useFocusNext()
   const [over, setOver] = useState<Status | null>(null) // the lane a card is held above
@@ -72,6 +73,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
       try {
         const moved = await changeItem(item.id, { status: to })
         setNews(`${item.id} moved to ${STATUS_NAMES[to]}`)
+        reload()
         if (to === 'dropped') await load() // what was inside it is dropped too
         suggestParent(item, after)
         if (to === 'done' && hasNoEffort(moved)) setLogging({ item: moved, finished: true })
@@ -107,6 +109,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
     setResolving(null)
     setPlan((now) => now && { ...now, items: now.items.map((i) => (i.id === item.id ? { ...i, blocked: item.blocked } : i)) })
     setNews(item.blocked ? `${item.id} is blocked` : `${item.id} is not blocked any more`)
+    reload()
     focusNext(item.id)
   }
 
@@ -182,7 +185,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
   return (
     <>
       <main>
-        <ProjectHead projectKey={projectKey} project={plan?.project} page="board">
+        <ProjectHead projectKey={projectKey} project={plan?.project} page="board" numbers={numbers}>
           {items.length > 0 && (
             <div className="board-tools">
               <div className="switch" role="group" aria-label="What to show">
@@ -206,6 +209,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
         {problem && (plan
           ? <Warning text={problem} action="Close" onAction={() => setProblem('')} />
           : <Warning text={problem} action="Try again" onAction={() => { setProblem(''); load() }} />)}
+        {noNumbers && !problem && <Warning text={noNumbers} action="Try again" onAction={reload} />}
         {suggestion && (
           <div className="suggestion" role="status">
             <span>Everything in {suggestion.id} {suggestion.title} is finished. Move the {suggestion.type} to In review?</span>
@@ -275,6 +279,7 @@ export function BoardPage({ projectKey }: { projectKey: string }) {
           onSaved={async (item) => {
             setLogging(null)
             setNews(`Time logged on ${item.id}`)
+            reload()
             await load() // the totals above it change too
             focusNext(item.id)
           }}

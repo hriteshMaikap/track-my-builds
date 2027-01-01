@@ -11,6 +11,11 @@ func (a api) getDashboard(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, board, err)
 }
 
+func (a api) getProjectNumbers(w http.ResponseWriter, r *http.Request) {
+	numbers, err := a.store.ProjectDashboard(r.PathValue("key"))
+	reply(w, http.StatusOK, numbers, err)
+}
+
 // getCounted lists the items behind one of the dashboard's numbers.
 func (a api) getCounted(w http.ResponseWriter, r *http.Request) {
 	items, err := a.store.Counted(r.PathValue("number"), scopeOf(r))

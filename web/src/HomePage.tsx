@@ -3,7 +3,7 @@ import { archiveProject, getDashboard, messageOf, restoreProject, type Dashboard
 import { ago, longDate } from './dates'
 import { clock, spent } from './effort'
 import { Lamp } from './items'
-import { PERIODS, useScope, type Scope } from './numbers'
+import { hours, PERIODS, two, useScope, type Scope } from './numbers'
 import { PixelText, Score } from './pixels'
 import { ProjectDialog } from './ProjectDialog'
 import { Warning } from './project'
@@ -131,10 +131,6 @@ function Totals({ board, scope }: { board: Dashboard; scope: Scope }) {
     </div>
   )
 }
-
-const two = (count: number) => String(count).padStart(2, '0')
-/** Minutes, short enough for the scoreboard. Opening it gives the exact time. */
-const hours = (minutes: number) => (minutes < 6000 ? clock(minutes) : `${Math.round(minutes / 60)}h`)
 
 function Next({ items }: { items: Item[] }) {
   return (

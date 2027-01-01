@@ -6,6 +6,7 @@ import { HomePage } from './HomePage'
 import { ItemPage } from './ItemPage'
 import { PixelText } from './pixels'
 import { PlanPage } from './PlanPage'
+import { ProgressPage } from './ProgressPage'
 import { Link, usePath } from './router'
 
 /** Chooses the page for the address. */
@@ -21,6 +22,7 @@ export function App() {
         <Link to="/" className="home-link"><PixelText text="track-my-builds" /></Link>
       </header>
       {place === 'p' && id && page === 'plan' ? <PlanPage key={id} projectKey={id} />
+        : place === 'p' && id && page === 'progress' ? <ProgressPage key={id} projectKey={id} />
         : place === 'p' && id && page === 'decisions' ? <DecisionsPage key={id} projectKey={id} />
         : place === 'p' && id && page === 'commits' ? <CommitsPage key={id} projectKey={id} />
         : place === 'p' && id ? <BoardPage key={id} projectKey={id} />

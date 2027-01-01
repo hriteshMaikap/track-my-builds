@@ -6,9 +6,15 @@ import { useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from
 const MOVED = 'popstate' // the browser sends this on back and forward; we send it too
 
 export function go(path: string) {
-  history.pushState(null, '', path)
+  history.pushState({ inside: true }, '', path)
   window.dispatchEvent(new Event(MOVED))
   window.scrollTo(0, 0)
+}
+
+/** Goes back to the page before, or to `otherwise` if this one was opened directly. */
+export function goBack(otherwise: string) {
+  if (history.state?.inside) history.back()
+  else go(otherwise)
 }
 
 const subscribe = (onChange: () => void) => {
@@ -29,7 +35,7 @@ export function setQuery(change: Record<string, string>) {
     else query.delete(name)
   }
   const text = query.toString()
-  history.replaceState(null, '', location.pathname + (text && `?${text}`))
+  history.replaceState(history.state, '', location.pathname + (text && `?${text}`))
   window.dispatchEvent(new Event(MOVED))
 }
 

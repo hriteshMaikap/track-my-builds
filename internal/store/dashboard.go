@@ -38,7 +38,7 @@ type Counted struct {
 	Type         string `json:"type"`
 	Status       string `json:"status"`
 	Project      string `json:"project"`
-	At           string `json:"at"` // when it was delivered, or first blocked
+	At           string `json:"at"` // when it was delivered, blocked or reported
 	MyMinutes    int    `json:"myMinutes"`
 	AgentMinutes int    `json:"agentMinutes"`
 	Reason       string `json:"reason"` // what blocks it
@@ -91,6 +91,12 @@ var countedQueries = map[string]string{
 		WHERE ` + inScope + `
 		ORDER BY x.mine + x.agents DESC, i.id`,
 
+	"bugs": selectCounted + `,
+		i.created_at, 0, 0, ''
+		FROM items i JOIN projects p ON p.id = i.project_id
+		WHERE i.type = 'bug' AND i.status NOT IN ('done', 'dropped') AND ` + inScope + `
+		ORDER BY CASE i.severity WHEN 'critical' THEN 1 WHEN 'major' THEN 2 ELSE 3 END, i.id`,
+
 	// An item with several open blockers counts once, with the oldest.
 	"blocked": selectCounted + `,
 		b.opened_at, 0, 0, b.reason
@@ -102,10 +108,11 @@ var countedQueries = map[string]string{
 
 const (
 	selectCounted = `SELECT p.key || '-' || i.number, i.title, i.type, i.status, p.key`
-	inScope       = `(?1 = '' OR p.key = ?1) AND (?2 OR p.archived_at IS NULL)`
+	// A project that is asked for by name counts even if it is archived.
+	inScope = `CASE WHEN ?1 = '' THEN ?2 OR p.archived_at IS NULL ELSE p.key = ?1 END`
 )
 
-// Counted lists the items behind a number: features, effort or blocked.
+// Counted lists the items behind a number: features, effort, blocked or bugs.
 func (s *Store) Counted(number string, scope Scope) ([]Counted, error) {
 	return s.counted(number, scope, time.Now())
 }

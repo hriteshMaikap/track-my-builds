@@ -1,4 +1,5 @@
 import type { NumberName } from './api'
+import { clock } from './effort'
 import { useQuery } from './router'
 
 // What the dashboard and the lists behind its numbers share. The period, and
@@ -10,6 +11,11 @@ export const PERIODS = [
   { value: 'month', name: 'This month', words: 'this month' },
   { value: 'all', name: 'All time', words: 'all time' },
 ]
+
+// Numbers as the scoreboard shows them.
+export const two = (count: number) => String(count).padStart(2, '0')
+/** Minutes, kept short. Opening the number gives the exact time. */
+export const hours = (minutes: number) => (minutes < 6000 ? clock(minutes) : `${Math.round(minutes / 60)}h`)
 
 export type Scope = ReturnType<typeof useScope>
 
