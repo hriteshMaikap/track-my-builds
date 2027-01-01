@@ -40,7 +40,7 @@ const viewName = (projectKey: string) => `view-${projectKey}`
 /** Where to go back to from an item: the project page it was left on. */
 export const lastView = (projectKey: string) => sessionStorage.getItem(viewName(projectKey)) ?? `/p/${projectKey}`
 
-const PAGES = { board: 'Board', plan: 'Plan', decisions: 'Decisions' }
+const PAGES = { board: 'Board', plan: 'Plan', decisions: 'Decisions', commits: 'Commits' }
 type Page = keyof typeof PAGES
 type HeadProps = { projectKey: string; project?: Project; page: Page; children?: ReactNode }
 

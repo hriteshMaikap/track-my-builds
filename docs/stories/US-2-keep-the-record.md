@@ -44,7 +44,7 @@
 | F4 Comments and decisions | F2 | in_progress | 3 / 4 |
 | F5 Blockers | F3 | in_progress | 2 / 3 |
 | F6 Effort | F3 | in_progress | 3 / 4 |
-| F7 Commits | F2 | backlog | 0 / 5 |
+| F7 Commits | F2 | in_progress | 4 / 5 |
 
 ---
 
@@ -179,19 +179,38 @@
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F7-T1 | Connect a project to its repo folder | Tested, including a folder inside another repo | S | | backlog | |
-| F7-T2 | Read commits from the local repo | Tested with an empty repo, merges and several branches | M | | backlog | |
-| F7-T3 | Link commits by ID, and keep links made by hand | Refreshing twice changes nothing | M | | backlog | |
-| F7-T4 | Show commits on the item and "Not linked" in the project | Scenario C works from start to finish | M | | backlog | |
+| F7-T1 | Connect a project to its repo folder | Tested, including a folder inside another repo | S | | done | |
+| F7-T2 | Read commits from the local repo | Tested with an empty repo, merges and several branches | M | | done | |
+| F7-T3 | Link commits by ID, and keep links made by hand | Refreshing twice changes nothing | M | | done | |
+| F7-T4 | Show commits on the item and "Not linked" in the project | Scenario C works from start to finish | M | | done | |
 | F7-T5 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** running another program, reading its output line by line, text patterns.
 
 **How it works:** commits are read from the repo on this computer, so no GitHub account access is needed. "Pushed" is as accurate as the last push or fetch from this computer.
 
-**To settle in this feature**
-- What happens to a link when a commit is rewritten, by a rebase for example? Suggested: hide the old commit and link the new one through its ID.
+**Decisions**
 
-**Decisions:** none
+**D23 · 2027-01-01 · IDs count only in capitals, and only the project's own** (F7-T3)
+- *Why:* `LOOM-12` is clearly an ID, while a small `web-2` could be anything. A commit I miss shows under "Not linked", but a wrong link would go unseen. Proposed by Claude.
+
+**D24 · 2027-01-01 · A rewritten commit is hidden, and its copy takes over the links** (F7-T3)
+- *Why:* a rebase makes a copy with the same message, and links made by hand should survive that. Proposed by Claude.
+- *Result:* if several vanished commits share a message, such as "wip", the copies show as "Not linked", because there is no telling them apart. So does one whose message was changed too, unless it has an ID.
+
+**D25 · 2027-01-01 · Git runs one command at a time** (F7-T2)
+- *Why:* on my computer, several starting together sometimes waited 5 seconds. One takes about 0.2.
+- *Checked:* 12 refreshes in a row took 0.3 to 1.0 seconds each, with no long wait.
+
+**D26 · 2027-01-01 · Commits on every branch count, including fetched ones** (F7-T2)
+- *Why:* work on a side branch is work too. Proposed by Claude.
+- *Result:* a merge shows no lines of its own, because they count on the commits it brings in.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F7-T1 · Claude · The folder is checked when it is typed in. It is refused if it doesn't exist, isn't a repo or is inside one, and the message names the right folder.
+- 2027-01-01 · F7-T2 · Claude · Tested on real repos: empty, with merges, several branches, no branch, pushed and not pushed, and with unusual git settings. It only reads, and never connects to GitHub.
+- 2027-01-01 · F7-T3 · Claude · Refreshing twice changes nothing. A link removed by hand stays removed, even if the message has the ID. No database change was needed.
+- 2027-01-01 · F7-T4 · Claude · Scenario C takes two clicks. A feature or story also shows the commits of everything inside it. New commits appear on coming back to the window. Checked in the browser at 1280 and 400 wide.
+- 2027-01-01 · F7-T1 to F7-T4 · Hritesh · Accepted.

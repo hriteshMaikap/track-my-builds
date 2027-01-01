@@ -184,6 +184,11 @@ kbd {
   margin-bottom: 18px;
 }
 
+.warning span, .problem {
+  min-width: 0;
+  overflow-wrap: anywhere; /* a folder path has no spaces to break at */
+}
+
 .warning button {
   background: none;
   border: 0;
@@ -637,6 +642,13 @@ aside form {
   text-decoration: none;
 }
 
+@media (max-width: 500px) {
+  .tab {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
 .tab + .tab, .switch button + button {
   border-left: 0;
 }
@@ -1007,6 +1019,59 @@ dialog details {
   padding: 10px 0;
   border-top: 1px dashed var(--line);
   overflow-wrap: anywhere;
+}
+
+.commits li + li {
+  border-top: 1px dashed var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.commit-list > li {
+  margin-top: 12px;
+}
+
+.commit p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.commit details {
+  margin-bottom: 6px;
+}
+
+.links li {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.commits .links li {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.not-pushed {
+  color: #ffd23d;
+}
+
+.choices {
+  margin-bottom: 12px;
+}
+
+.choices button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 2px solid transparent;
+  padding: 6px 8px;
+}
+
+.choices button:hover, .choices button:focus-visible {
+  background: var(--line);
+  border-color: var(--quiet);
 }
 
 .entries .buttons {

@@ -209,6 +209,7 @@ CREATE INDEX commit_links_item_idx ON commit_links (item_id);
 
 - **`removed_at` on a link:** if I remove a link that came from a message, the row stays. Otherwise the next refresh would add it back.
 - **`missing_at` on a commit:** it is no longer in the repo, after a rebase for example.
+- **History:** only links made or removed by hand write an event. For a link that came from a message, the commit itself says when and why.
 
 ### History
 

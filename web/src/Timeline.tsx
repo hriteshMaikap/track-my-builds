@@ -163,6 +163,7 @@ function describe({ actor, subject, action, field, before, after, about }: Chang
     if (action === 'removed') return `Time removed: ${before}`
     return `Time corrected: ${before} → ${after}`
   }
+  if (subject === 'commit_link') return action === 'created' ? `Commit linked: ${after}${by}` : `Commit unlinked: ${before}${by}`
   if (action === 'created') return `Created${by}`
   if (field === 'parent') return `Moved from ${before} to ${after}${by}`
   if (field === 'position') return `Moved from place ${before} to ${after}${by}`

@@ -4,6 +4,7 @@ import {
   type Blocker, type Item, type ItemChange, type ItemDetail, type ItemType, type Status,
 } from './api'
 import { BlockedTag, canBeBlocked, OpenBlockers, RaiseDialog, ResolveDialog } from './blockers'
+import { CommitsPanel } from './commits'
 import { DropDialog } from './DropDialog'
 import { EffortDialog, EffortPanel, hasNoEffort, type Logging } from './effort'
 import { INSIDE, Lamp, QuickAdd, STATUS_NAMES } from './items'
@@ -147,6 +148,8 @@ export function ItemPage({ id }: { id: string }) {
               )}
 
               <EffortPanel item={item} show={show} onLog={() => setLogging({})} onEdit={(entry) => setLogging({ entry })} />
+
+              <CommitsPanel item={item} onChanged={() => show(getItem(id))} />
 
               <Timeline item={item} />
             </div>

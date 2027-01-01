@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 
 	"trackmybuilds/internal/store"
 )
@@ -23,7 +24,7 @@ type health struct {
 // New connects each address to the function that answers it.
 // webDir is the folder with the built screens.
 func New(webDir string, data *store.Store) http.Handler {
-	a := api{store: data}
+	a := api{store: data, webPages: &sync.Map{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
 	mux.HandleFunc("GET /api/projects", a.listProjects)
@@ -51,6 +52,11 @@ func New(webDir string, data *store.Store) http.Handler {
 	mux.HandleFunc("GET /api/projects/{key}/decisions", a.listDecisions)
 	mux.HandleFunc("POST /api/projects/{key}/decisions", a.addDecision)
 	mux.HandleFunc("PUT /api/projects/{key}/decisions/{number}", a.editDecision)
+	mux.HandleFunc("GET /api/projects/{key}/commits", a.listCommits)
+	mux.HandleFunc("POST /api/projects/{key}/commits/refresh", a.refreshCommits)
+	mux.HandleFunc("GET /api/items/{id}/commits", a.listItemCommits)
+	mux.HandleFunc("POST /api/commits/{commit}/items", a.linkCommit)
+	mux.HandleFunc("DELETE /api/commits/{commit}/items/{id}", a.unlinkCommit)
 	mux.HandleFunc("/api/", handleUnknownAPI)
 	mux.Handle("/", screens(webDir))
 	return onlyFromHere(mux)

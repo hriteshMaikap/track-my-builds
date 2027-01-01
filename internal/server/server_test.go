@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -158,6 +159,39 @@ func TestItems(t *testing.T) {
 			check(t, send(server, step.method, here+step.path, step.body), step.wantStatus, step.wantText)
 		})
 	}
+}
+
+func TestCommits(t *testing.T) {
+	folder := t.TempDir()
+	for _, args := range [][]string{
+		{"init", "-q"},
+		{"remote", "add", "origin", "git@github.com:me/app.git"},
+		{"-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "LOOM-1: start"},
+	} {
+		if out, err := exec.Command("git", append([]string{"-C", folder}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	path := strings.ReplaceAll(folder, `\`, `\\`) // as JSON writes it
+	server := newServer(t, true)
+	projects := here + "/api/projects"
+
+	check(t, send(server, "POST", projects, `{"key":"LOOM","name":"loomis","repoPath":"code"}`), http.StatusUnprocessableEntity, `"field":"repoPath"`)
+	check(t, send(server, "POST", projects, `{"key":"LOOM","name":"loomis"}`), http.StatusCreated, `"repoPath":""`)
+	check(t, send(server, "POST", projects+"/LOOM/commits/refresh", ""), http.StatusOK, `"changed":false`)
+	check(t, send(server, "POST", projects+"/LOOM/items", `{"type":"epic","title":"The MVP"}`), http.StatusCreated, "LOOM-1")
+	check(t, send(server, "PUT", projects+"/LOOM", `{"name":"loomis","repoPath":"`+path+`no"}`), http.StatusUnprocessableEntity, "no folder")
+	check(t, send(server, "PUT", projects+"/LOOM", `{"name":"loomis","repoPath":"`+path+`"}`), http.StatusOK, path)
+	check(t, send(server, "POST", projects+"/LOOM/commits/refresh", ""), http.StatusOK, `"changed":true`)
+	check(t, send(server, "POST", projects+"/LOOM/commits/refresh", ""), http.StatusOK, `"changed":false`)
+	check(t, send(server, "GET", projects+"/LOOM/commits", ""), http.StatusOK, `"webPage":"https://github.com/me/app"`)
+	check(t, send(server, "GET", here+"/api/items/LOOM-1/commits", ""), http.StatusOK, "LOOM-1: start")
+	check(t, send(server, "DELETE", here+"/api/commits/1/items/LOOM-1", ""), http.StatusOK, "false")
+	check(t, send(server, "GET", here+"/api/items/LOOM-1/commits", ""), http.StatusOK, `"commits":[]`)
+	check(t, send(server, "POST", here+"/api/commits/1/items", `{"item":"LOOM-1"}`), http.StatusCreated, "true")
+	check(t, send(server, "POST", here+"/api/commits/1/items", `{"item":"LOOM-9"}`), http.StatusUnprocessableEntity, "no item LOOM-9")
+	check(t, send(server, "POST", here+"/api/commits/9/items", `{"item":"LOOM-1"}`), http.StatusNotFound, "no longer there")
+	check(t, send(server, "GET", projects+"/NONE/commits", ""), http.StatusNotFound, "does not exist")
 }
 
 func TestOtherSitesAreRefused(t *testing.T) {

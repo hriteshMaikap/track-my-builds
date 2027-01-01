@@ -128,6 +128,27 @@ export type Decision = {
 export type Change = { actor: string; subject: string; action: string; field: string; before: string; after: string; about: string }
 /** Has one of the four. `resolved` is for a blocker: resolved here, not raised. */
 export type Entry = { id: number; at: string; comment?: Comment; decision?: Decision; blocker?: Blocker; resolved: boolean; change?: Change }
+// Must match commits.go in internal/store and internal/server.
+export type Commit = {
+  id: number
+  sha: string
+  message: string
+  committedAt: string
+  additions: number
+  deletions: number
+  pushed: boolean
+  items: { id: string; title: string }[]
+}
+/** `webPage` is the repo on GitHub. Both texts are empty if there is none. */
+export type CommitList = { repoPath: string; webPage: string; commits: Commit[] }
+
+export const listCommits = (key: string) => ask<CommitList>('GET', `/api/projects/${key}/commits`)
+export const listItemCommits = (id: string) => ask<CommitList>('GET', `/api/items/${id}/commits`)
+/** Reads what is new in the repo. */
+export const refreshCommits = (key: string) => ask<{ changed: boolean }>('POST', `/api/projects/${key}/commits/refresh`)
+export const linkCommit = (commit: number, item: string) => ask<{ linked: boolean }>('POST', `/api/commits/${commit}/items`, { item })
+export const unlinkCommit = (commit: number, item: string) => ask<{ linked: boolean }>('DELETE', `/api/commits/${commit}/items/${item}`)
+
 export type DecisionText = Omit<Decision, 'number' | 'item' | 'replaces' | 'replacedBy'>
 
 export const getTimeline = (id: string) => ask<Entry[]>('GET', `/api/items/${id}/timeline`)

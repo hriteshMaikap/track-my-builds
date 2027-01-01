@@ -5,13 +5,15 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"sync"
 
 	"trackmybuilds/internal/store"
 )
 
 // api answers questions about data. It holds the store its handlers need.
 type api struct {
-	store *store.Store
+	store    *store.Store
+	webPages *sync.Map // from a repo folder to its page on GitHub
 }
 
 func (a api) listProjects(w http.ResponseWriter, r *http.Request) {
@@ -28,6 +30,11 @@ func (a api) addProject(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &sent) {
 		return
 	}
+	var err error
+	if sent.RepoPath, err = checkRepo(sent.RepoPath, ""); err != nil {
+		writeError(w, err)
+		return
+	}
 	project, err := a.store.AddProject(sent)
 	if err != nil {
 		writeError(w, err)
@@ -41,7 +48,16 @@ func (a api) editProject(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &sent) {
 		return
 	}
-	project, err := a.store.EditProject(r.PathValue("key"), sent)
+	project, err := a.store.Project(r.PathValue("key"))
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	if sent.RepoPath, err = checkRepo(sent.RepoPath, project.RepoPath); err != nil {
+		writeError(w, err)
+		return
+	}
+	project, err = a.store.EditProject(project.Key, sent)
 	if err != nil {
 		writeError(w, err)
 		return

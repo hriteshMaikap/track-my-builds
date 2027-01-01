@@ -73,7 +73,7 @@ export function ProjectDialog({ project, onSaved, onClose }: Props) {
         </label>
         <label>
           Repo folder <span className="hint">(optional)</span>
-          <input name="repoPath" defaultValue={project?.repoPath} autoComplete="off" />
+          <input name="repoPath" defaultValue={project?.repoPath} placeholder="C:\code\my-app" autoComplete="off" {...wrong('repoPath')} />
         </label>
         <label>
           Target date <span className="hint">(optional)</span>

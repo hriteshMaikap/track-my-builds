@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ApiError, type ItemDetail } from './api'
+import { ApiError } from './api'
 import { PixelText } from './pixels'
 
-type Props = {
+type Props<Saved> = {
   title: string
   button: string
   cancel?: string
   /** Saves what was typed, or throws an ApiError. */
-  save: (typed: (name: string) => string) => Promise<ItemDetail>
-  onSaved: (item: ItemDetail) => void
+  save: (typed: (name: string) => string) => Promise<Saved>
+  onSaved: (saved: Saved) => void
   onClose: () => void
   /** The fields. Spread `wrong(name)` on each, so that a mistake is marked. */
   children: (wrong: (field: string) => object) => ReactNode
 }
 
-/** A dialog that saves something about an item and shows why if it can't. */
-export function FormDialog({ title, button, cancel = 'Cancel', save, onSaved, onClose, children }: Props) {
+/** A dialog that saves what is typed and shows why if it can't. */
+export function FormDialog<Saved>({ title, button, cancel = 'Cancel', save, onSaved, onClose, children }: Props<Saved>) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [saving, setSaving] = useState(false)
@@ -29,7 +29,7 @@ export function FormDialog({ title, button, cancel = 'Cancel', save, onSaved, on
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const typed = new FormData(form)
+    const typed = new FormData(form, (event.nativeEvent as SubmitEvent).submitter) // with the value of the button that was used
     setSaving(true)
     setError(null)
     try {
