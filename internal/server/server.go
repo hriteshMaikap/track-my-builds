@@ -27,6 +27,8 @@ func New(webDir string, data *store.Store) http.Handler {
 	a := api{store: data, webPages: &sync.Map{}}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", handleHealth)
+	mux.HandleFunc("GET /api/dashboard", a.getDashboard)
+	mux.HandleFunc("GET /api/dashboard/{number}", a.getCounted)
 	mux.HandleFunc("GET /api/projects", a.listProjects)
 	mux.HandleFunc("POST /api/projects", a.addProject)
 	mux.HandleFunc("PUT /api/projects/{key}", a.editProject)
@@ -88,7 +90,7 @@ func handleUnknownAPI(w http.ResponseWriter, r *http.Request) {
 }
 
 // screens serves the built React files, or explains how to build them.
-// Project and item pages are all index.html: React reads the address itself.
+// The pages inside the app are all index.html: React reads the address itself.
 func screens(webDir string) http.Handler {
 	files := http.FileServer(http.Dir(webDir))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -97,7 +99,7 @@ func screens(webDir string) http.Handler {
 			http.Error(w, "The screens are not built yet. Run: npm --prefix web run build", http.StatusServiceUnavailable)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/p/") || strings.HasPrefix(r.URL.Path, "/i/") {
+		if strings.HasPrefix(r.URL.Path, "/p/") || strings.HasPrefix(r.URL.Path, "/i/") || strings.HasPrefix(r.URL.Path, "/behind/") {
 			http.ServeFile(w, r, page)
 			return
 		}

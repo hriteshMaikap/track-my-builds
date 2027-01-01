@@ -1,3 +1,4 @@
+import { BehindPage } from './BehindPage'
 import { BoardPage } from './BoardPage'
 import { CommitsPage } from './CommitsPage'
 import { DecisionsPage } from './DecisionsPage'
@@ -24,6 +25,7 @@ export function App() {
         : place === 'p' && id && page === 'commits' ? <CommitsPage key={id} projectKey={id} />
         : place === 'p' && id ? <BoardPage key={id} projectKey={id} />
         : place === 'i' && id ? <ItemPage key={id} id={id} />
+        : place === 'behind' ? <BehindPage key={name} name={name} />
         : <main><p>There is no page here. <Link to="/">Go to all projects</Link></p></main>}
     </>
   )

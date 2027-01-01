@@ -10,7 +10,7 @@ export const takesEffort = (item: Item) => item.type === 'task' || item.type ===
 export const hasNoEffort = (item: Item) => takesEffort(item) && item.myMinutes + item.agentMinutes === 0
 
 /** Minutes as 45m, 2h or 1h 30m, which can also be typed back in. */
-function clock(minutes: number): string {
+export function clock(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   return hours === 0 ? `${rest}m` : rest === 0 ? `${hours}h` : `${hours}h ${rest}m`

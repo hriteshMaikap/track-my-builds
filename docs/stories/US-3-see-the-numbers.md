@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Epic** | [The MVP](../EPIC-1.md) |
-| **Status** | backlog |
+| **Status** | in_progress |
 | **Pages** | `/`, `/p/:key` |
 | **Features** | 4, with 16 tasks |
 
@@ -71,7 +71,7 @@ The figures are examples.
 
 | Feature | Needs | Status | Tasks done |
 |---|---|---|---|
-| F8 Main dashboard | F5, F6, F7 | backlog | 0 / 4 |
+| F8 Main dashboard | F5, F6, F7 | in_progress | 3 / 4 |
 | F9 Project dashboard | F8 | backlog | 0 / 4 |
 | F10 Burndown | F9 | backlog | 0 / 4 |
 | F11 Pass the acceptance test | all | backlog | 0 / 4 |
@@ -92,16 +92,36 @@ The figures are examples.
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F8-T1 | Define each number, with a worked example | Each has one written rule and an expected value for the sample project | S | | backlog | |
-| F8-T2 | API for the dashboard numbers | Tests give the expected values | M | | backlog | |
-| F8-T3 | Build the page | Scenario A works at 1440 and 1280 wide, and with no data | M | | backlog | |
+| F8-T1 | Define each number, with a worked example | Each has one written rule and an expected value for the sample project | S | | done | |
+| F8-T2 | API for the dashboard numbers | Tests give the expected values | M | | done | |
+| F8-T3 | Build the page | Scenario A works at 1440 and 1280 wide, and with no data | M | | done | |
 | F8-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** grouping and summing in SQL, shaping data for a screen.
 
-**Decisions:** none
+**Decisions**
+
+**D27 · 2027-01-01 · A week starts on Monday, and a feature counts on the day it last became done** (F8-T1)
+- *Why:* it is how I think about a week. If a feature is opened again and finished later, the later day is when it was really delivered. Proposed by Claude.
+
+**D28 · 2027-01-01 · The scoreboard shows my time, with the agent's beside it** (F8-T3)
+- *Why:* the sketch had one total, but an hour of mine and an hour of the agent's aren't the same thing. Proposed by Claude.
+- *Would change it:* wanting to see how much work a project took altogether.
+
+**D29 · 2027-01-01 · "Pick up next" suggests up to three, and never a blocked item** (F8-T1)
+- *Why:* one suggestion is easy to disagree with, and a long list is another backlog. Proposed by Claude.
+- *Result:* something already started comes before something urgent that is only ready.
+
+**D30 · 2027-01-01 · Each number is added up from the list behind it** (F8-T2)
+- *Why:* the number and what it opens can then never disagree. Proposed by Claude.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F8-T1 · Claude · The rules and a worked example are in [What each number means](../numbers.md).
+- 2027-01-01 · F8-T2 · Claude · The tests give the values counted by hand in that example. The first and last moments of weeks and months are tested too. The dashboard takes about 3 ms.
+- 2027-01-01 · F8-T3 · Claude · Scenario A checked in the browser at 1440, 1280 and 400 wide, and with no projects. Archived projects moved from a list at the bottom to an "Include archived" box.
+- 2027-01-01 · F8-T1 to F8-T3 · Hritesh · Accepted.
 
 ---
 

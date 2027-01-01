@@ -194,6 +194,20 @@ func TestCommits(t *testing.T) {
 	check(t, send(server, "GET", projects+"/NONE/commits", ""), http.StatusNotFound, "does not exist")
 }
 
+func TestDashboard(t *testing.T) {
+	server := newServer(t, true)
+	check(t, send(server, "GET", here+"/api/dashboard", ""), http.StatusOK, `"projects":[]`)
+	check(t, send(server, "POST", here+"/api/projects", `{"key":"LOOM","name":"loomis"}`), http.StatusCreated, "LOOM")
+	check(t, send(server, "GET", here+"/api/dashboard?period=week", ""), http.StatusOK, `"featuresTotal":0`)
+	check(t, send(server, "POST", here+"/api/projects/LOOM/archive", ""), http.StatusOK, "LOOM")
+	check(t, send(server, "GET", here+"/api/dashboard", ""), http.StatusOK, `"projects":[],"archived":1`)
+	check(t, send(server, "GET", here+"/api/dashboard?archived=1", ""), http.StatusOK, `"key":"LOOM"`)
+	check(t, send(server, "GET", here+"/api/dashboard?period=year", ""), http.StatusUnprocessableEntity, "Choose week")
+	check(t, send(server, "GET", here+"/api/dashboard/effort?period=month", ""), http.StatusOK, "[]")
+	check(t, send(server, "GET", here+"/api/dashboard/luck", ""), http.StatusNotFound, "no such number")
+	check(t, send(server, "GET", here+"/behind/effort", ""), http.StatusOK, "the screens")
+}
+
 func TestOtherSitesAreRefused(t *testing.T) {
 	server := newServer(t, true)
 	project := `{"key":"LOOM","name":"loomis"}`

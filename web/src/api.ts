@@ -45,7 +45,6 @@ async function ask<T>(method: string, path: string, body?: unknown): Promise<T> 
   return answer as T
 }
 
-export const listProjects = () => ask<Project[]>('GET', '/api/projects')
 export const addProject = (input: ProjectInput) => ask<Project>('POST', '/api/projects', input)
 export const editProject = (key: string, input: ProjectInput) => ask<Project>('PUT', `/api/projects/${key}`, input)
 export const archiveProject = (key: string) => ask<Project>('POST', `/api/projects/${key}/archive`)
@@ -148,6 +147,30 @@ export const listItemCommits = (id: string) => ask<CommitList>('GET', `/api/item
 export const refreshCommits = (key: string) => ask<{ changed: boolean }>('POST', `/api/projects/${key}/commits/refresh`)
 export const linkCommit = (commit: number, item: string) => ask<{ linked: boolean }>('POST', `/api/commits/${commit}/items`, { item })
 export const unlinkCommit = (commit: number, item: string) => ask<{ linked: boolean }>('DELETE', `/api/commits/${commit}/items/${item}`)
+
+// The dashboard. Must match internal/store/dashboard.go.
+export type NumberName = 'features' | 'effort' | 'blocked'
+export type Numbers = { featuresDelivered: number; myMinutes: number; agentMinutes: number; blocked: number }
+/** `numbers` are of the chosen period, and the two feature counts of all time. */
+export type ProjectNumbers = Project & { numbers: Numbers; featuresDone: number; featuresTotal: number }
+export type Dashboard = { since: string; total: Numbers; projects: ProjectNumbers[]; archived: number; next: Item[] }
+/** An item that a number counts. `at` is when it was delivered or blocked. */
+export type Counted = {
+  id: string
+  title: string
+  type: ItemType
+  status: Status
+  project: string
+  at: string
+  myMinutes: number
+  agentMinutes: number
+  reason: string
+}
+type Asked = { period: string; archived: boolean; project?: string }
+
+const asQuery = ({ period, archived, project = '' }: Asked) => new URLSearchParams({ period, project, archived: archived ? '1' : '' })
+export const getDashboard = (asked: Asked) => ask<Dashboard>('GET', `/api/dashboard?${asQuery(asked)}`)
+export const getCounted = (number: NumberName, asked: Asked) => ask<Counted[]>('GET', `/api/dashboard/${number}?${asQuery(asked)}`)
 
 export type DecisionText = Omit<Decision, 'number' | 'item' | 'replaces' | 'replacedBy'>
 

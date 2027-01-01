@@ -1,30 +1,40 @@
 import { useCallback, useEffect, useState } from 'react'
-import { archiveProject, listProjects, messageOf, restoreProject, type Project } from './api'
+import { archiveProject, getDashboard, messageOf, restoreProject, type Dashboard, type Item, type Project, type ProjectNumbers } from './api'
 import { ago, longDate } from './dates'
-import { spent } from './effort'
+import { clock, spent } from './effort'
+import { Lamp } from './items'
+import { PERIODS, useScope, type Scope } from './numbers'
 import { PixelText, Score } from './pixels'
 import { ProjectDialog } from './ProjectDialog'
-import { Link } from './router'
+import { Warning } from './project'
+import { Link, setQuery } from './router'
 
-/** The landing page: every project. */
+/** The main dashboard: every project on one screen. */
 export function HomePage() {
-  const [projects, setProjects] = useState<Project[] | null>(null) // null until they are loaded
+  const scope = useScope()
+  const { period, archived } = scope
+  const [board, setBoard] = useState<Dashboard | null>(null) // null until it is loaded
   const [problem, setProblem] = useState('')
   const [dialog, setDialog] = useState<'closed' | 'add' | Project>('closed')
 
-  const load = useCallback(() => {
-    setProblem('')
-    listProjects().then(setProjects, (error) => setProblem(messageOf(error)))
-  }, [])
-  useEffect(load, [load])
+  const load = useCallback(async () => {
+    try {
+      setBoard(await getDashboard({ period, archived }))
+      setProblem('')
+    } catch (error) {
+      setProblem(messageOf(error))
+    }
+  }, [period, archived])
+  useEffect(() => void load(), [load])
   useEffect(() => { document.title = 'track-my-builds' }, [])
 
   // N opens "Add project", unless something is being typed.
-  const ready = projects !== null && dialog === 'closed'
+  const ready = board !== null && dialog === 'closed'
   useEffect(() => {
     if (!ready) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'n' || event.ctrlKey || event.metaKey || event.altKey) return
+      const typing = (event.target as HTMLElement).closest('input:not([type=checkbox]), select')
+      if (typing || event.key.toLowerCase() !== 'n' || event.ctrlKey || event.metaKey || event.altKey) return
       event.preventDefault()
       setDialog('add')
     }
@@ -32,91 +42,63 @@ export function HomePage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [ready])
 
-  /** Puts a changed project in the list, which stays ordered by activity. */
-  function keep(changed: Project) {
-    setProjects((all) =>
-      [changed, ...(all ?? []).filter((p) => p.key !== changed.key)].sort((a, b) => b.lastActivity.localeCompare(a.lastActivity)),
-    )
-  }
-
   async function change(action: Promise<Project>) {
-    setProblem('')
     try {
-      keep(await action)
+      await action
+      await load()
     } catch (error) {
       setProblem(messageOf(error))
     }
   }
 
-  const active = projects?.filter((p) => !p.archived) ?? []
-  const archived = projects?.filter((p) => p.archived) ?? []
-  const addButton = (label: string) => (
-    <button className="main-button" onClick={() => setDialog('add')}>{label}</button>
-  )
-
+  const addButton = (label: string) => <button className="main-button" onClick={() => setDialog('add')}>{label}</button>
+  const empty = board?.projects.length === 0
   return (
     <>
       <header>
         <h1><PixelText text="track-my-builds" /></h1>
-        {active.length > 0 && addButton('Add project')}
+        {board && !empty && addButton('Add project')}
       </header>
 
       <main>
-        {problem && (
-          <div className="warning" role="alert">
-            <span>{problem}</span>
-            {projects === null && <button onClick={load}>Try again</button>}
+        {problem && <Warning text={problem} action="Try again" onAction={load} />}
+        {!board && !problem && <p>Loading your projects…</p>}
+
+        {board && (!empty || board.archived > 0) && (
+          <div className="row scope">
+            <div className="switch" role="group" aria-label="Features and time in">
+              {PERIODS.map(({ value, name }) => (
+                <button key={value} aria-pressed={period === value} onClick={() => setQuery({ period: value === 'all' ? '' : value })}>{name}</button>
+              ))}
+            </div>
+            {board.archived > 0 && (
+              <label className="check">
+                <input type="checkbox" checked={archived} onChange={(event) => setQuery({ archived: event.target.checked ? '1' : '' })} />
+                Include archived ({board.archived})
+              </label>
+            )}
           </div>
         )}
-        {projects === null && !problem && <p>Loading your projects…</p>}
 
-        {projects !== null && active.length === 0 && (
+        {board && empty && (
           <section className="panel empty">
-            <h2><PixelText text={archived.length ? 'No active projects' : 'No projects yet'} size={4} /></h2>
+            <h2><PixelText text={board.archived ? 'No active projects' : 'No projects yet'} size={4} /></h2>
             <p>Plan what you are building, record what happens, and see where your time goes.</p>
-            {addButton(archived.length ? 'Add project' : 'Add your first project')}
+            {addButton(board.archived ? 'Add project' : 'Add your first project')}
           </section>
         )}
 
-        {active.length > 0 && (
+        {board && !empty && (
           <>
-            <div className="scoreboard">
-              <Score value={String(active.length).padStart(2, '0')} label={active.length === 1 ? 'Active project' : 'Active projects'} detail={archived.length ? `plus ${archived.length} archived` : 'none archived'} />
-            </div>
-            <h2 className="section"><PixelText text="Projects" /></h2>
+            <Totals board={board} scope={scope} />
+            <Next items={board.next} />
+            <h2 className="section" id="projects"><PixelText text="Projects" /></h2>
             <ul className="projects">
-              {active.map((p) => (
-                <li key={p.key} className="panel">
-                  <div className="row">
-                    <PixelText text={p.key} size={4} />
-                    <span className="hint">{ago(p.lastActivity)}</span>
-                  </div>
-                  <h3><Link to={`/p/${p.key}`}>{p.name}</Link></h3>
-                  {p.description && <p>{p.description}</p>}
-                  <p className="hint">{p.targetDate ? `Target ${longDate(p.targetDate)}` : 'No target date'}</p>
-                  {spent(p) && <p className="hint">Time spent: {spent(p)}</p>}
-                  <div className="buttons">
-                    <button className="quiet-button" onClick={() => setDialog(p)} aria-label={`Edit ${p.name}`}>Edit</button>
-                    <button className="quiet-button" onClick={() => change(archiveProject(p.key))} aria-label={`Archive ${p.name}`}>Archive</button>
-                  </div>
-                </li>
+              {[...board.projects.filter((p) => !p.archived), ...board.projects.filter((p) => p.archived)].map((p) => (
+                <ProjectPanel key={p.key} project={p} scope={scope} onEdit={() => setDialog(p)} onArchive={() => change(p.archived ? restoreProject(p.key) : archiveProject(p.key))} />
               ))}
             </ul>
           </>
-        )}
-
-        {archived.length > 0 && (
-          <details className="panel">
-            <summary>Archived projects ({archived.length})</summary>
-            <ul>
-              {archived.map((p) => (
-                <li key={p.key} className="row archived">
-                  <span>{p.key} {p.name}</span>
-                  <button className="quiet-button" onClick={() => change(restoreProject(p.key))} aria-label={`Bring back ${p.name}`}>Bring back</button>
-                </li>
-              ))}
-            </ul>
-          </details>
         )}
       </main>
 
@@ -126,12 +108,79 @@ export function HomePage() {
         <ProjectDialog
           project={dialog === 'add' ? undefined : dialog}
           onClose={() => setDialog('closed')}
-          onSaved={(saved) => {
-            keep(saved)
+          onSaved={() => {
             setDialog('closed')
+            load()
           }}
         />
       )}
     </>
+  )
+}
+
+function Totals({ board, scope }: { board: Dashboard; scope: Scope }) {
+  const { total, projects } = board
+  const active = projects.filter((p) => !p.archived).length
+  return (
+    <div className="scoreboard">
+      <Score to="#projects" value={two(active)} label={active === 1 ? 'Active project' : 'Active projects'} detail={projects.length > active ? `plus ${projects.length - active} archived` : 'listed below'} />
+      <Score to={scope.behind('features')} value={two(total.featuresDelivered)} label={total.featuresDelivered === 1 ? 'Feature delivered' : 'Features delivered'} detail={scope.words} />
+      {/* My time and the agent's are never added together. */}
+      <Score to={scope.behind('effort')} value={hours(total.myMinutes)} label="My time" detail={`agent ${clock(total.agentMinutes)}, ${scope.words}`} />
+      <Score to={scope.behind('blocked')} value={two(total.blocked)} label={total.blocked === 1 ? 'Blocked item' : 'Blocked items'} detail="right now" />
+    </div>
+  )
+}
+
+const two = (count: number) => String(count).padStart(2, '0')
+/** Minutes, short enough for the scoreboard. Opening it gives the exact time. */
+const hours = (minutes: number) => (minutes < 6000 ? clock(minutes) : `${Math.round(minutes / 60)}h`)
+
+function Next({ items }: { items: Item[] }) {
+  return (
+    <section className="panel next" aria-label="Pick up next">
+      <h2><PixelText text="Pick up next" /></h2>
+      {items.length === 0 && <p className="hint">Nothing is in progress or ready. Open a project and move a task to Ready.</p>}
+      <ol>
+        {items.map((item) => (
+          <li key={item.id}>
+            <Lamp status={item.status} />
+            <span><Link to={`/i/${item.id}`}>{item.title}</Link> <span className="hint small">{item.id}{item.priority !== 'medium' && `, ${item.priority}`}</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+type PanelProps = { project: ProjectNumbers; scope: Scope; onEdit: () => void; onArchive: () => void }
+
+function ProjectPanel({ project: p, scope, onEdit, onArchive }: PanelProps) {
+  const { numbers: n } = p
+  const during = scope.period === 'all' ? '' : ` ${scope.words}`
+  return (
+    <li className="panel">
+      <div className="row">
+        <PixelText text={p.key} size={4} />
+        <span className="hint">{p.archived ? 'archived' : `active ${ago(p.lastActivity)}`}</span>
+      </div>
+      <h3><Link to={`/p/${p.key}`}>{p.name}</Link></h3>
+      {p.description && <p>{p.description}</p>}
+      {p.featuresTotal > 0 ? (
+        <div>
+          <p><Link to={`/p/${p.key}?show=feature`}>{p.featuresDone} of {p.featuresTotal} features</Link>{during && <Link to={scope.behind('features', p.key)} className="aside">{n.featuresDelivered}{during}</Link>}</p>
+          <div className="meter" aria-hidden="true"><div style={{ width: `${(100 * p.featuresDone) / p.featuresTotal}%` }} /></div>
+        </div>
+      ) : <p className="hint">No features planned yet</p>}
+      <p>
+        {spent(n) ? <Link to={scope.behind('effort', p.key)}>{spent(n)}{during}</Link> : <span className="hint">No time logged{during}</span>}
+      </p>
+      {n.blocked > 0 && <p><Link to={scope.behind('blocked', p.key)} className="tag blocked">{n.blocked} blocked</Link></p>}
+      {p.targetDate && <p className="hint">Target {longDate(p.targetDate)}</p>}
+      <div className="buttons">
+        <button className="quiet-button" onClick={onEdit} aria-label={`Edit ${p.name}`}>Edit</button>
+        <button className="quiet-button" onClick={onArchive} aria-label={`${p.archived ? 'Bring back' : 'Archive'} ${p.name}`}>{p.archived ? 'Bring back' : 'Archive'}</button>
+      </div>
+    </li>
   )
 }

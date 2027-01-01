@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link } from './router'
 
 // The pixel letters, drawn for this project. Each is 7 rows of 5 pixels,
 // written as 7 pairs of hex digits.
@@ -42,8 +43,10 @@ export function PixelText({ text, size = 3 }: { text: string; size?: number }) {
 const DOT = 6 // size of one scoreboard dot, in screen pixels
 const HEIGHT = 78
 
-/** One number on the pinball scoreboard. */
-export function Score({ value, label, detail }: { value: string; label: string; detail: string }) {
+type ScoreProps = { value: string; label: string; detail: string; to: string }
+
+/** One number on the pinball scoreboard. It opens what is behind it. */
+export function Score({ value, label, detail, to }: ScoreProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -73,7 +76,7 @@ export function Score({ value, label, detail }: { value: string; label: string; 
       <canvas ref={canvas} aria-hidden="true" />
       <p>
         <span className="hidden">{value} </span>
-        {label}
+        {to.startsWith('#') ? <a href={to}>{label}</a> : <Link to={to}>{label}</Link>}
       </p>
       <p className="detail">{detail}</p>
     </div>

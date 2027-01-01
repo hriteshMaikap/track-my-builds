@@ -321,26 +321,7 @@ FROM moves GROUP BY day ORDER BY day;
 
 ### Main dashboard
 
-Each number is counted separately. Joining effort and blockers in one go would count the same minutes several times.
-
-```sql
--- query: projects
-SELECT p.key, p.name,
-  (SELECT count(*) FROM items i
-    WHERE i.project_id = p.id AND i.type = 'feature' AND i.status = 'done') AS features_done,
-  (SELECT count(*) FROM items i
-    WHERE i.project_id = p.id AND i.type = 'feature' AND i.status <> 'dropped') AS features_total,
-  (SELECT coalesce(sum(minutes), 0) FROM effort x JOIN items i ON i.id = x.item_id
-    WHERE i.project_id = p.id AND x.who = 'me') AS my_minutes,
-  (SELECT coalesce(sum(minutes), 0) FROM effort x JOIN items i ON i.id = x.item_id
-    WHERE i.project_id = p.id AND x.who = 'agent') AS agent_minutes,
-  (SELECT count(DISTINCT b.item_id) FROM blockers b JOIN items i ON i.id = b.item_id
-    WHERE i.project_id = p.id AND b.resolved_at IS NULL) AS blocked_items,
-  (SELECT max(e.at) FROM events e WHERE e.project_id = p.id) AS last_activity
-FROM projects p
-WHERE p.archived_at IS NULL
-ORDER BY last_activity DESC;
-```
+[What each number means](numbers.md) has the rules. The queries are in `internal/store/dashboard.go`. Each one lists the items behind one number, and the program adds them up by project. Effort and blockers are never joined in one query, because that would count the same minutes several times.
 
 ## Added after the MVP, without reshaping these tables
 
