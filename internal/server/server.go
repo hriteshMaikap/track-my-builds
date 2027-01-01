@@ -36,6 +36,7 @@ func New(webDir string, data *store.Store) http.Handler {
 	mux.HandleFunc("POST /api/projects/{key}/restore", a.setArchived(false))
 	mux.HandleFunc("GET /api/projects/{key}/plan", a.getPlan)
 	mux.HandleFunc("GET /api/projects/{key}/numbers", a.getProjectNumbers)
+	mux.HandleFunc("GET /api/projects/{key}/burndown", a.getBurndown)
 	mux.HandleFunc("POST /api/projects/{key}/items", a.addItem)
 	mux.HandleFunc("GET /api/items/{id}", a.getItem)
 	mux.HandleFunc("PATCH /api/items/{id}", a.changeItem)

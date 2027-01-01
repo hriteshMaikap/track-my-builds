@@ -278,6 +278,122 @@ kbd {
   margin-bottom: 14px;
 }
 
+.burndown {
+  grid-column: 1 / -1;
+}
+
+.burndown .row {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.burndown .row h2 {
+  margin: 0;
+}
+
+.burndown .field {
+  width: min(320px, 100%);
+}
+
+.verdict {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+/* Two lines are kept free on a narrow screen, so that reading a day moves nothing. */
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  min-height: 27px;
+}
+
+@media (max-width: 700px) {
+  .reading {
+    align-content: start;
+    min-height: 81px;
+  }
+}
+
+.burndown svg:not(.pixel-text) {
+  display: block;
+  font-size: 16px;
+  touch-action: pan-y;
+}
+
+.burndown text {
+  fill: var(--quiet);
+}
+
+.burndown .grid {
+  stroke: var(--line);
+}
+
+.burndown .reader {
+  fill: var(--line);
+}
+
+.burndown .columns {
+  fill: var(--green);
+}
+
+.burndown .seams {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.burndown .pace-edge {
+  stroke: var(--panel);
+  stroke-width: 7;
+}
+
+.burndown .pace {
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-dasharray: 9 6;
+}
+
+.burndown .mark {
+  stroke: var(--quiet);
+}
+
+.burndown .mark-head {
+  fill: var(--text);
+}
+
+.burndown details {
+  margin-top: 12px;
+}
+
+.day-table {
+  max-height: 320px;
+  margin-top: 10px;
+  overflow: auto;
+}
+
+.day-table table {
+  border-collapse: collapse;
+}
+
+.day-table th, .day-table td {
+  border-bottom: 1px dashed var(--line);
+  font-weight: 400;
+  padding: 5px 24px 5px 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.day-table th:first-child {
+  text-align: left;
+}
+
+.day-table thead th {
+  background: var(--panel);
+  color: var(--quiet);
+  position: sticky;
+  top: 0;
+}
+
 .story-effort li + li {
   margin-top: 18px;
 }

@@ -189,6 +189,13 @@ export type ProjectDashboard = {
 }
 export const getProjectNumbers = (key: string) => ask<ProjectDashboard>('GET', `/api/projects/${key}/numbers`)
 
+// Must match internal/store/burndown.go.
+export type BurndownDay = { day: string; left: number; added: number; reopened: number; finished: number; dropped: number }
+export type Pace = { from: number; target: string; behind: number }
+export type Burndown = { days: BurndownDay[]; pace: Pace | null }
+/** Of the whole project, or of the story with this ID. */
+export const getBurndown = (key: string, story: string) => ask<Burndown>('GET', `/api/projects/${key}/burndown${story && `?story=${encodeURIComponent(story)}`}`)
+
 export type DecisionText = Omit<Decision, 'number' | 'item' | 'replaces' | 'replacedBy'>
 
 export const getTimeline = (id: string) => ask<Entry[]>('GET', `/api/items/${id}/timeline`)

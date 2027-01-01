@@ -1,4 +1,5 @@
 import type { ProjectDashboard, SizeEffort, StoryEffort } from './api'
+import { BurndownPanel } from './Burndown'
 import { clock } from './effort'
 import { PixelText } from './pixels'
 import { ProjectHead, useNumbers, usePlan, Warning } from './project'
@@ -21,6 +22,7 @@ export function ProgressPage({ projectKey }: { projectKey: string }) {
         {!numbers && !problem && !missing && <p>Loading the numbers…</p>}
         {numbers && (
           <div className="charts">
+            <BurndownPanel projectKey={projectKey} stories={numbers.stories} />
             <Stories stories={numbers.stories} />
             <Sizes sizes={numbers.sizes} />
           </div>

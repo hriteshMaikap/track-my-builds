@@ -303,21 +303,7 @@ FROM effort WHERE item_id IN (SELECT id FROM below);
 
 ### Burndown
 
-Each status event adds a task, removes one, or changes nothing. A running total gives the tasks left. Days without events are filled in by the program.
-
-```sql
--- query: burndown
-WITH moves AS (
-  SELECT date(e.at, 'localtime') AS day,
-         (e.new_value NOT IN ('done', 'dropped'))
-         - (e.old_value IS NOT NULL AND e.old_value NOT IN ('done', 'dropped')) AS change
-  FROM events e JOIN items i ON i.id = e.item_id
-  WHERE e.project_id = :project AND e.subject = 'item' AND e.field = 'status'
-    AND i.type = 'task'
-)
-SELECT day, sum(sum(change)) OVER (ORDER BY day) AS tasks_left
-FROM moves GROUP BY day ORDER BY day;
-```
+[How the burndown counts](burndown.md) has the rules. `internal/store/burndown.go` reads the status events of the tasks in order and replays them one local day at a time. Days without events are filled in.
 
 ### Main dashboard
 

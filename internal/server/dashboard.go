@@ -16,6 +16,12 @@ func (a api) getProjectNumbers(w http.ResponseWriter, r *http.Request) {
 	reply(w, http.StatusOK, numbers, err)
 }
 
+// getBurndown is of the whole project, or of one story.
+func (a api) getBurndown(w http.ResponseWriter, r *http.Request) {
+	burndown, err := a.store.Burndown(r.PathValue("key"), r.URL.Query().Get("story"))
+	reply(w, http.StatusOK, burndown, err)
+}
+
 // getCounted lists the items behind one of the dashboard's numbers.
 func (a api) getCounted(w http.ResponseWriter, r *http.Request) {
 	items, err := a.store.Counted(r.PathValue("number"), scopeOf(r))

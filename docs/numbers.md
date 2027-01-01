@@ -23,6 +23,7 @@ A project's own dashboard is always of all time, and works for an archived proje
 | **Open bugs** | Bugs that aren't done or dropped |
 | **Commits** | Commits that are still in the repository |
 | **Effort by story** | Minutes on everything inside each story. A dropped story is listed only if time was spent on it |
+| **Burndown** | Tasks left at the end of each day. [It has its own page](burndown.md) |
 | **Usual task time** | The middle value for finished tasks of one size that have time logged, for me and for the agent apart. It needs at least five. Between two middle values it is halfway |
 
 ## Periods

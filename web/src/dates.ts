@@ -18,6 +18,16 @@ export function longDate(day: string): string {
   return new Date(`${day}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
+/** "2027-03-31" as "31 Mar". */
+export function shortDate(day: string): string {
+  return new Date(`${day}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
+/** How many days after `from` a day is. A day without a time is read as UTC, where all days are equally long. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000
+}
+
 /** The local day, such as "2027-03-31". */
 export function today(): string {
   return new Date().toLocaleDateString('sv-SE') // Swedish dates are written this way

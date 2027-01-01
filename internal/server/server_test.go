@@ -207,6 +207,8 @@ func TestDashboard(t *testing.T) {
 	check(t, send(server, "GET", here+"/api/dashboard/luck", ""), http.StatusNotFound, "no such number")
 	check(t, send(server, "GET", here+"/api/projects/LOOM/numbers", ""), http.StatusOK, `"stories":[]`)
 	check(t, send(server, "GET", here+"/api/projects/NONE/numbers", ""), http.StatusNotFound, "does not exist")
+	check(t, send(server, "GET", here+"/api/projects/LOOM/burndown", ""), http.StatusOK, `{"days":[],"pace":null}`)
+	check(t, send(server, "GET", here+"/api/projects/LOOM/burndown?story=LOOM-9", ""), http.StatusNotFound, "does not exist")
 	check(t, send(server, "GET", here+"/behind/effort", ""), http.StatusOK, "the screens")
 }
 

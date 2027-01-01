@@ -73,7 +73,7 @@ The figures are examples.
 |---|---|---|---|
 | F8 Main dashboard | F5, F6, F7 | in_progress | 3 / 4 |
 | F9 Project dashboard | F8 | in_progress | 3 / 4 |
-| F10 Burndown | F9 | backlog | 0 / 4 |
+| F10 Burndown | F9 | in_progress | 3 / 4 |
 | F11 Pass the acceptance test | all | backlog | 0 / 4 |
 
 ---
@@ -182,23 +182,37 @@ The figures are examples.
 
 | ID | Task | Done when | Size | Effort | Status | Blocker |
 |---|---|---|---|---|---|---|
-| F10-T1 | Work out three examples by hand | Normal, work added, task reopened | S | | backlog | |
-| F10-T2 | API that rebuilds each day from the history | Matches the three examples | M | | backlog | |
-| F10-T3 | Draw the chart in the agreed look | Scenario C works, and exact values can be read | M | | backlog | |
+| F10-T1 | Work out three examples by hand | Normal, work added, task reopened | S | | done | |
+| F10-T2 | API that rebuilds each day from the history | Matches the three examples | M | | done | |
+| F10-T3 | Draw the chart in the agreed look | Scenario C works, and exact values can be read | M | | done | |
 | F10-T4 | Proofread | Hritesh has explained the code and changed something | S | | backlog | |
 
 **Go to learn:** working through time day by day, time zones.
-
-**To settle in this feature**
-- When a feature moves to another story, does its past move with it in the burndown of one story? The history holds enough for either answer.
 
 **Decisions**
 
 **D12 · 2026-12-26 · The burndown counts tasks, at first** (F10-T2)
 - *Why:* it is exact and easy to check by hand. Proposed by Claude, agreed by Hritesh.
 - *Result:* bugs are not in the line; the project dashboard counts them separately. Sizes are stored, so weighing by size can be added later.
+
+**D35 · 2027-01-01 · A feature that moves to another story takes its past with it** (F10-T2)
+- *Why:* the burndown of a story then answers "how is the work in this story going?", and its tasks match the ones on the board. Proposed by Claude.
+- *Would change it:* wanting to see what a story looked like on an earlier day. The history holds enough for that too.
+
+**D36 · 2027-01-01 · The steady pace is set by the first day, and added work doesn't change it** (F10-T1)
+- *Why:* if the line rose with every added task, adding work would never show. Proposed by Claude.
+- *Result:* a project whose plan is typed in over several days looks behind from the start.
+
+**D37 · 2027-01-01 · Only the difference between the start and the end of a day counts** (F10-T1)
+- *Why:* moving a card to Done by mistake and back again isn't work, and shouldn't leave a mark. Proposed by Claude.
+
 **Blockers:** none
-**Comments:** none
+
+**Comments**
+- 2027-01-01 · F10-T1 · Claude · The rules and the three examples are in [How the burndown counts](../burndown.md). They were written before the code.
+- 2027-01-01 · F10-T2 · Claude · All three examples match, including work done at 00:30 and 23:30. 200 days with 300 tasks take about 4 ms.
+- 2027-01-01 · F10-T3 · Claude · Scenario C checked at 1280 and 400 wide, and also 200 days, a target that has passed, one story, and a first day. Exact values can be read with the mouse, the arrow keys or a table. The history can't be changed, so a project with a past only exists in a test copy.
+- 2027-01-01 · F10-T1 to F10-T3 · Hritesh · Accepted.
 
 ---
 
